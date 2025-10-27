@@ -1,9 +1,94 @@
+// ============================================================================
+// CHARACTER CONTROLS CONFIGURATION
+// ============================================================================
+// This file contains all the configuration for character controls.
+// To switch models, simply change CHARACTER_MODEL_FILE below.
+// The animations will automatically update based on the model file name.
+
 export const W = 'w'
 export const A = 'a'
 export const S = 's'
 export const D = 'd'
 export const SHIFT = 'shift'
 export const DIRECTIONS = [W, A, S, D]
+
+// Model file constant - change this to load a different GLB model
+// Make sure the file exists in the /public/models/ directory
+// The animations will automatically update based on the model file name
+export const CHARACTER_MODEL_FILE = 'Robot.glb'  // Options: 'Soldier.glb', 'Robot.glb', or any other GLB file
+
+// Character scale factor - adjust this to make the character bigger or smaller
+export const CHARACTER_SCALE = 0.2  // 1.0 = normal size, 0.5 = half size, 2.0 = double size, etc.
+
+// Character rotation offset - DEPRECATED: Use MODEL_ROTATION_OFFSET instead
+// This is kept for backward compatibility but is now automatically determined
+export const CHARACTER_ROTATION_OFFSET = Math.PI  // Math.PI = 180 degrees, Math.PI/2 = 90 degrees, 0 = no offset
+
+// Model orientation mappings - some models face -Z instead of +Z by default
+const MODEL_ORIENTATION_MAPPINGS = {
+    'Soldier.glb': false,  // Soldier faces +Z direction (correct)
+    'Robot.glb': true     // Robot faces -Z direction (needs 180° rotation)
+}
+
+// Function to get rotation offset based on model file
+function getRotationOffsetForModel(modelFile) {
+    const needsRotation = MODEL_ORIENTATION_MAPPINGS[modelFile];
+    if (needsRotation === undefined) {
+        console.warn(`No orientation mapping found for model: ${modelFile}. Assuming correct orientation.`);
+        return 0; // No rotation needed
+    }
+    return needsRotation ? 0 : Math.PI; // 180° rotation if model faces -Z, 0° if +Z
+}
+
+// Export the rotation offset for the current model
+export const MODEL_ROTATION_OFFSET = getRotationOffsetForModel(CHARACTER_MODEL_FILE);
+
+// Animation mappings for different models
+const ANIMATION_MAPPINGS = {
+    'Soldier.glb': {
+        IDLE: 'Idle',
+        WALK: 'Walk',
+        RUN: 'Run'
+    },
+    'Robot.glb': {
+        IDLE: 'RobotArmature|Robot_Idle',
+        WALK: 'RobotArmature|Robot_Walking',
+        RUN: 'RobotArmature|Robot_Running'
+    }
+    // Add more models here as needed
+    // 'YourModel.glb': {
+    //     IDLE: 'YourIdleAnimation',
+    //     WALK: 'YourWalkAnimation',
+    //     RUN: 'YourRunAnimation'
+    // }
+}
+
+// Function to get animations based on the current model file
+function getAnimationsForModel(modelFile) {
+    const animations = ANIMATION_MAPPINGS[modelFile];
+    if (!animations) {
+        console.warn(`No animation mapping found for model: ${modelFile}. Using default Soldier animations.`);
+        return ANIMATION_MAPPINGS['Soldier.glb'];
+    }
+    return animations;
+}
+
+// Export the animations for the current model
+export const ANIMATIONS = getAnimationsForModel(CHARACTER_MODEL_FILE);
+
+// Helper function to add a new model's animation mapping
+// Usage: addModelAnimations('MyModel.glb', { IDLE: 'MyIdle', WALK: 'MyWalk', RUN: 'MyRun' })
+export function addModelAnimations(modelFile, animations) {
+    ANIMATION_MAPPINGS[modelFile] = animations;
+    console.log(`Added animation mapping for ${modelFile}:`, animations);
+}
+
+// Helper function to add a new model's orientation mapping
+// Usage: addModelOrientation('MyModel.glb', true) // true = faces -Z, false = faces +Z
+export function addModelOrientation(modelFile, facesNegativeZ) {
+    MODEL_ORIENTATION_MAPPINGS[modelFile] = facesNegativeZ;
+    console.log(`Added orientation mapping for ${modelFile}: faces ${facesNegativeZ ? '-Z' : '+Z'} direction`);
+}
 
 export class KeyDisplay {
 
