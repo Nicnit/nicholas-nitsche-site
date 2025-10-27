@@ -58,7 +58,12 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
     model.scale.set(CHARACTER_SCALE, CHARACTER_SCALE, CHARACTER_SCALE);
     
     model.traverse(function (object) {
-        if (object.isMesh) object.castShadow = true;
+        if (object.isMesh) {
+            object.castShadow = true;
+            // Ensure geometry has proper normals for solidify effect
+            object.geometry.computeVertexNormals();
+            solidify(object, 2);
+        }
     });
     scene.add(model);
 
@@ -138,7 +143,8 @@ function generateFloor() {
     const WIDTH = 80
     const LENGTH = 80
 
-    const geometry = new THREE.PlaneGeometry(WIDTH, LENGTH, 512, 512);
+    // Create a box geometry for the floor to give it thickness for solidify effect
+    const geometry = new THREE.BoxGeometry(WIDTH, 0.5, LENGTH);
     const material = new THREE.MeshStandardMaterial(
         {
             map: sandBaseColor, normalMap: sandNormalMap,
@@ -150,13 +156,68 @@ function generateFloor() {
     wrapAndRepeatTexture(material.displacementMap)
     wrapAndRepeatTexture(material.aoMap)
 
-    const floor = new THREE.Mesh(geometry, material)
+    const solidMaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+    const floor = new THREE.Mesh(geometry, solidMaterial)
     floor.receiveShadow = true
-    floor.rotation.x = - Math.PI / 2
+    floor.position.y = -0.25 // Position so the top is at y=0
     scene.add(floor)
+    
+    // Solidify the floor
+    // solidify(floor, 1);
 }
 
 function wrapAndRepeatTexture (map) {
     map.wrapS = map.wrapT = THREE.RepeatWrapping
     map.repeat.x = map.repeat.y = 10
 }
+
+// SHADER (yt1 shader)
+// Call on mesh to solidify
+const solidify = (mesh, thickness = 0.02) => {
+  // Ensure the mesh has proper normals
+  if (!mesh.geometry.attributes.normal) {
+    mesh.geometry.computeVertexNormals();
+  }
+  
+  const THICKNESS = thickness;
+  const geometry = mesh.geometry.clone(); // Clone to avoid modifying original
+  const material = new THREE.ShaderMaterial({
+    vertexShader: /* glsl */ `
+      void main() {
+        vec3 newPosition = position + normal * ${THICKNESS};
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      void main() {
+        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+      }
+    `,
+    side: THREE.BackSide
+  })
+
+  const outline = new THREE.Mesh(geometry, material)
+  outline.position.copy(mesh.position)
+  outline.rotation.copy(mesh.rotation)
+  outline.quaternion.copy(mesh.quaternion)
+  outline.scale.copy(mesh.scale)
+  scene.add(outline)
+}
+
+// FINAL ADD MODEL METHOD (yt1 shader)
+const addModel = (mesh) => {  
+
+}
+
+// SIMPLE CUBE (yt1 shader)
+const cubeGeometry = new THREE.BoxGeometry(2, 2, 2);
+const cubeMaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+cube.position.set(5, 1, 0); // Position the cube to the right of the character
+cube.castShadow = true;
+cube.receiveShadow = true;
+scene.add(cube);
+
+// Ensure cube has proper normals and solidify it
+cube.geometry.computeVertexNormals();
+solidify(cube, 0.1);
