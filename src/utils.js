@@ -15,10 +15,10 @@ export const DIRECTIONS = [W, A, S, D]
 // Model file constant - change this to load a different GLB model
 // Make sure the file exists in the /public/models/ directory
 // The animations will automatically update based on the model file name
-export const CHARACTER_MODEL_FILE = 'Robot.glb'  // Options: 'Soldier.glb', 'Robot.glb', or any other GLB file
+export const CHARACTER_MODEL_FILE = 'Soldier.glb'  // Options: 'Soldier.glb', 'Robot.glb', or any other GLB file
 
 // Character scale factor - adjust this to make the character bigger or smaller
-export const CHARACTER_SCALE = 0.2  // 1.0 = normal size, 0.5 = half size, 2.0 = double size, etc.
+export const CHARACTER_SCALE = 1//0.2  // 1.0 = normal size, 0.5 = half size, 2.0 = double size, etc.
 
 // Character rotation offset - DEPRECATED: Use MODEL_ROTATION_OFFSET instead
 // This is kept for backward compatibility but is now automatically determined
