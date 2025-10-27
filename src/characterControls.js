@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
-import { A, D, DIRECTIONS, S, W } from './utils.js'
+import { A, D, DIRECTIONS, S, W, ANIMATIONS, MODEL_ROTATION_OFFSET } from './utils.js'
 
 export class CharacterControls {
 
@@ -21,16 +21,45 @@ export class CharacterControls {
         this.rotateQuarternion = new THREE.Quaternion()
         this.cameraTarget = new THREE.Vector3()
         
+        // Model orientation offset - automatically determined based on model file
+        this.modelRotationOffset = MODEL_ROTATION_OFFSET
+        
         // constants
         this.fadeDuration = 0.2
         this.runVelocity = 5
         this.walkVelocity = 2
 
-        this.animationsMap.forEach((value, key) => {
-            if (key == currentAction) {
-                value.play()
+        // Debug: log available animations
+        console.log('=== CHARACTER CONTROLS DEBUG ===')
+        console.log('Available animations:', Array.from(this.animationsMap.keys()))
+        console.log('Requested initial animation:', currentAction)
+        console.log('Animation mapping:', this.animationsMap)
+        
+        // Update debug display
+        const debugDiv = document.querySelector('div[style*="monospace"]');
+        if (debugDiv) {
+            debugDiv.innerHTML = `
+                <strong>Character Controls Debug</strong><br>
+                Available: ${Array.from(this.animationsMap.keys()).join(', ')}<br>
+                Requested: ${currentAction}<br>
+                Model: ${this.model.name || 'Unnamed'}
+            `;
+        }
+        
+        // Safety check: only play if the animation exists
+        const initialAnimation = this.animationsMap.get(currentAction)
+        if (initialAnimation) {
+            initialAnimation.play()
+        } else {
+            console.warn(`Initial animation '${currentAction}' not found. Available animations:`, Array.from(this.animationsMap.keys()))
+            // Fallback: play the first available animation
+            const firstAnimation = this.animationsMap.values().next().value
+            if (firstAnimation) {
+                firstAnimation.play()
+                this.currentAction = Array.from(this.animationsMap.keys())[0]
+                console.log(`Playing fallback animation: ${this.currentAction}`)
             }
-        })
+        }
         this.updateCameraTarget(0,0)
     }
 
@@ -45,45 +74,70 @@ export class CharacterControls {
 
         var play = '';
         if (directionPressed && this.toggleRun) {
-            play = 'Run'
+            play = ANIMATIONS.RUN
         } else if (directionPressed) {
-            play = 'Walk'
+            play = ANIMATIONS.WALK
         } else {
-            play = 'Idle'
+            play = ANIMATIONS.IDLE
+        }
+
+        // Debug: log key presses and animation decisions
+        if (directionPressed) {
+            console.log('Keys pressed:', Object.keys(keysPressed).filter(k => keysPressed[k]))
+            console.log('Direction pressed:', directionPressed)
+            console.log('Toggle run:', this.toggleRun)
+            console.log('Selected animation:', play)
+            console.log('Current action:', this.currentAction)
+            
+            // Update debug display
+            const debugDiv = document.querySelector('div[style*="monospace"]');
+            if (debugDiv) {
+                debugDiv.innerHTML = `
+                    <strong>Character Controls Debug</strong><br>
+                    Keys: ${Object.keys(keysPressed).filter(k => keysPressed[k]).join(', ')}<br>
+                    Animation: ${play} (${this.currentAction})<br>
+                    Run Mode: ${this.toggleRun ? 'ON' : 'OFF'}
+                `;
+            }
         }
 
         if (this.currentAction != play) {
             const toPlay = this.animationsMap.get(play)
             const current = this.animationsMap.get(this.currentAction)
 
-            current.fadeOut(this.fadeDuration)
-            toPlay.reset().fadeIn(this.fadeDuration).play();
-
-            this.currentAction = play
+            // Safety check: only proceed if both animations exist
+            if (toPlay && current) {
+                current.fadeOut(this.fadeDuration)
+                toPlay.reset().fadeIn(this.fadeDuration).play();
+                this.currentAction = play
+            } else {
+                console.warn(`Animation not found: ${play} or ${this.currentAction}. Available animations:`, Array.from(this.animationsMap.keys()))
+            }
         }
 
         this.mixer.update(delta)
 
-        if (this.currentAction == 'Run' || this.currentAction == 'Walk') {
-            // calculate towards camera direction
-            var angleYCameraDirection = Math.atan2(
-                    (this.camera.position.x - this.model.position.x), 
-                    (this.camera.position.z - this.model.position.z))
-            // diagonal movement angle offset
+        if (this.currentAction == ANIMATIONS.RUN || this.currentAction == ANIMATIONS.WALK) {
+            // Calculate movement direction based on key presses
             var directionOffset = this.directionOffset(keysPressed)
-
-            // rotate model
-            this.rotateQuarternion.setFromAxisAngle(this.rotateAngle, angleYCameraDirection + directionOffset)
+            
+            // Get camera's forward direction (what the camera is looking at)
+            this.camera.getWorldDirection(this.walkDirection)
+            this.walkDirection.y = 0 // Remove vertical component
+            this.walkDirection.normalize()
+            
+            // Apply the key-based direction offset to camera direction
+            this.walkDirection.applyAxisAngle(this.rotateAngle, directionOffset)
+            
+            // Calculate the target rotation angle based on movement direction
+            var targetAngle = Math.atan2(this.walkDirection.x, this.walkDirection.z) + this.modelRotationOffset
+            
+            // Rotate model to face movement direction
+            this.rotateQuarternion.setFromAxisAngle(this.rotateAngle, targetAngle)
             this.model.quaternion.rotateTowards(this.rotateQuarternion, 0.2)
 
-            // calculate direction
-            this.camera.getWorldDirection(this.walkDirection)
-            this.walkDirection.y = 0
-            this.walkDirection.normalize()
-            this.walkDirection.applyAxisAngle(this.rotateAngle, directionOffset)
-
             // run/walk velocity
-            const velocity = this.currentAction == 'Run' ? this.runVelocity : this.walkVelocity
+            const velocity = this.currentAction == ANIMATIONS.RUN ? this.runVelocity : this.walkVelocity
 
             // move model & camera
             const moveX = this.walkDirection.x * velocity * delta
