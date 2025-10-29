@@ -19,9 +19,8 @@ const ICON_HEIGHT_OFFSET = 2.5  // Height above object
 
 // JUMP CONSTANTS
 const ENABLE_JUMPING = true  // Set to false to disable jumping
-const JUMP_HEIGHT = 2.5  // Maximum jump height in units
-const JUMP_DURATION = 0.6  // Total time for jump (up and down) in seconds
-const JUMP_FREEZE_FRAME_TIME = 0.3  // Time in animation to freeze at (in seconds) - will be overridden by model-specific value
+const JUMP_HEIGHT = .4  // Maximum jump height in units
+const JUMP_DURATION = 0.5  // Total time for jump (up and down) in seconds
 
 // SCENE
 const scene = new THREE.Scene()
