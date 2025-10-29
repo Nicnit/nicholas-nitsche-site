@@ -12,6 +12,9 @@ export const D = 'd'
 export const SHIFT = 'shift'
 export const DIRECTIONS = [W, A, S, D]
 
+// Toggle running functionality on/off
+export const ENABLE_RUNNING = false  // Set to true to enable running with Shift key
+
 // Model file constant - change this to load a different GLB model
 // Make sure the file exists in the /public/models/ directory
 // The animations will automatically update based on the model file name

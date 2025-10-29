@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
-import { A, D, DIRECTIONS, S, W, ANIMATIONS, MODEL_ROTATION_OFFSET } from './utils.js'
+import { A, D, DIRECTIONS, S, W, ANIMATIONS, MODEL_ROTATION_OFFSET, ENABLE_RUNNING } from './utils.js'
 
 export class CharacterControls {
 
@@ -121,7 +121,7 @@ export class CharacterControls {
         var play = '';
         if (this.isJumping) {
             play = ANIMATIONS.JUMP
-        } else if (directionPressed && this.toggleRun) {
+        } else if (ENABLE_RUNNING && directionPressed && this.toggleRun) {
             play = ANIMATIONS.RUN
         } else if (directionPressed) {
             play = ANIMATIONS.WALK
@@ -191,7 +191,7 @@ export class CharacterControls {
                 
                 // Return to appropriate animation based on movement
                 if (directionPressed) {
-                    play = this.toggleRun ? ANIMATIONS.RUN : ANIMATIONS.WALK
+                    play = (ENABLE_RUNNING && this.toggleRun) ? ANIMATIONS.RUN : ANIMATIONS.WALK
                 } else {
                     play = ANIMATIONS.IDLE
                 }
@@ -227,7 +227,7 @@ export class CharacterControls {
             this.model.quaternion.copy(this.rotateQuarternion)
 
             // run/walk velocity (can move while jumping)
-            const velocity = this.currentAction == ANIMATIONS.RUN ? this.runVelocity : this.walkVelocity
+            const velocity = (ENABLE_RUNNING && this.currentAction == ANIMATIONS.RUN) ? this.runVelocity : this.walkVelocity
 
             // move model & camera
             const moveX = this.walkDirection.x * velocity * delta
