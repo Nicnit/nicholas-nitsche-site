@@ -29,8 +29,8 @@ const MODEL_ORIENTATION_MAPPINGS = {
 
 // Jump animation freeze frame times (in seconds) - which frame to hold during jump
 const JUMP_FREEZE_FRAME_MAPPINGS = {
-    'Soldier.glb': 0.3,  // Mid-jump frame for Soldier
-    'Robot.glb': 0.25    // Mid-jump frame for Robot
+    'Soldier.glb': 1,  // Mid-jump frame for Soldier
+    'Robot.glb': 0.39    // Mid-jump frame for Robot
 }
 
 // Character scale factor - adjust this to make the character bigger or smaller

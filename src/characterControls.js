@@ -89,12 +89,22 @@ export class CharacterControls {
             const jumpAction = this.animationsMap.get(ANIMATIONS.JUMP)
             const currentAnim = this.animationsMap.get(this.currentAction)
             if (jumpAction && currentAnim) {
-                currentAnim.fadeOut(this.fadeDuration)
-                jumpAction.reset().fadeIn(this.fadeDuration).play()
+                // Stop current animation immediately and set its weight to 0
+                currentAnim.stop()
+                currentAnim.weight = 0
                 
-                // Pause the animation and set to model-specific freeze frame time
-                jumpAction.paused = false
+                // Start jump animation with full weight immediately
+                jumpAction.reset()
+                jumpAction.weight = 1
+                jumpAction.play()
+                
+                // Set to freeze frame
                 jumpAction.time = this.jumpFreezeFrame
+                
+                // Force mixer to update with the new pose immediately
+                this.mixer.update(0)
+                
+                // Now pause the animation so it stays frozen
                 jumpAction.paused = true
                 
                 this.currentAction = ANIMATIONS.JUMP
@@ -171,10 +181,12 @@ export class CharacterControls {
                 this.isJumping = false
                 this.jumpVelocity = 0
                 
-                // Unpause the jump animation before transitioning
+                // Unpause and stop the jump animation
                 const jumpAction = this.animationsMap.get(ANIMATIONS.JUMP)
                 if (jumpAction) {
                     jumpAction.paused = false
+                    jumpAction.stop()
+                    jumpAction.weight = 0
                 }
                 
                 // Return to appropriate animation based on movement
@@ -185,10 +197,11 @@ export class CharacterControls {
                 }
                 
                 const toPlay = this.animationsMap.get(play)
-                const current = this.animationsMap.get(this.currentAction)
-                if (toPlay && current) {
-                    current.fadeOut(this.fadeDuration)
-                    toPlay.reset().fadeIn(this.fadeDuration).play()
+                if (toPlay) {
+                    toPlay.reset()
+                    toPlay.weight = 1
+                    toPlay.fadeIn(this.fadeDuration)
+                    toPlay.play()
                     this.currentAction = play
                 }
             }
