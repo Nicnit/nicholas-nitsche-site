@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
-import { A, D, DIRECTIONS, S, W, ANIMATIONS, MODEL_ROTATION_OFFSET, ENABLE_RUNNING } from './utils.js'
+import { A, D, DIRECTIONS, S, W, ARROW_UP, ARROW_LEFT, ARROW_DOWN, ARROW_RIGHT, ANIMATIONS, MODEL_ROTATION_OFFSET } from './utils.js'
 
 export class CharacterControls {
 
@@ -12,7 +12,6 @@ export class CharacterControls {
         this.camera = camera
 
         // state
-        this.toggleRun = true
         this.currentAction = currentAction
         
         // temporary data
@@ -27,7 +26,7 @@ export class CharacterControls {
         // constants
         this.fadeDuration = 0.2
         this.runVelocity = 5
-        this.walkVelocity = 2
+        this.walkVelocity = 3  // Increased from 2 for faster walking
         
         // Jump state and constants
         this.isJumping = false
@@ -41,21 +40,21 @@ export class CharacterControls {
         this.initialJumpVelocity = (4 * jumpHeight) / (jumpDuration / 2)
 
         // Debug: log available animations
-        console.log('=== CHARACTER CONTROLS DEBUG ===')
-        console.log('Available animations:', Array.from(this.animationsMap.keys()))
-        console.log('Requested initial animation:', currentAction)
-        console.log('Animation mapping:', this.animationsMap)
+        // console.log('=== CHARACTER CONTROLS DEBUG ===')
+        // console.log('Available animations:', Array.from(this.animationsMap.keys()))
+        // console.log('Requested initial animation:', currentAction)
+        // console.log('Animation mapping:', this.animationsMap)
         
         // Update debug display
-        const debugDiv = document.querySelector('div[style*="monospace"]');
-        if (debugDiv) {
-            debugDiv.innerHTML = `
-                <strong>Character Controls Debug</strong><br>
-                Available: ${Array.from(this.animationsMap.keys()).join(', ')}<br>
-                Requested: ${currentAction}<br>
-                Model: ${this.model.name || 'Unnamed'}
-            `;
-        }
+        // const debugDiv = document.querySelector('div[style*="monospace"]');
+        // if (debugDiv) {
+        //     debugDiv.innerHTML = `
+        //         <strong>Character Controls Debug</strong><br>
+        //         Available: ${Array.from(this.animationsMap.keys()).join(', ')}<br>
+        //         Requested: ${currentAction}<br>
+        //         Model: ${this.model.name || 'Unnamed'}
+        //     `;
+        // }
         
         // Safety check: only play if the animation exists
         const initialAnimation = this.animationsMap.get(currentAction)
@@ -74,9 +73,6 @@ export class CharacterControls {
         this.updateCameraTarget(0,0)
     }
 
-    switchRunToggle() {
-        this.toggleRun = !this.toggleRun
-    }
     
     startJump() {
         // Only allow jump if on ground
@@ -138,38 +134,40 @@ export class CharacterControls {
         }
 
         // Debug: log key presses and animation decisions
-        if (directionPressed) {
-            console.log('Keys pressed:', Object.keys(keysPressed).filter(k => keysPressed[k]))
-            console.log('Direction pressed:', directionPressed)
-            console.log('Toggle run:', this.toggleRun)
-            console.log('Selected animation:', play)
-            console.log('Current action:', this.currentAction)
-            
-            // Update debug display
-            const debugDiv = document.querySelector('div[style*="monospace"]');
-            if (debugDiv) {
-                debugDiv.innerHTML = `
-                    <strong>Character Controls Debug</strong><br>
-                    Keys: ${Object.keys(keysPressed).filter(k => keysPressed[k]).join(', ')}<br>
-                    Animation: ${play} (${this.currentAction})<br>
-                    Run Mode: ${this.toggleRun ? 'ON' : 'OFF'}<br>
-                    Jumping: ${this.isJumping ? 'YES' : 'NO'}
-                `;
-            }
-        }
+        // if (directionPressed) {
+        //     console.log('Keys pressed:', Object.keys(keysPressed).filter(k => keysPressed[k]))
+        //     console.log('Direction pressed:', directionPressed)
+        //     console.log('Selected animation:', play)
+        //     console.log('Current action:', this.currentAction)
+        //     
+        //     // Update debug display
+        //     const debugDiv = document.querySelector('div[style*="monospace"]');
+        //     if (debugDiv) {
+        //         debugDiv.innerHTML = `
+        //             <strong>Character Controls Debug</strong><br>
+        //             Keys: ${Object.keys(keysPressed).filter(k => keysPressed[k]).join(', ')}<br>
+        //             Animation: ${play} (${this.currentAction})<br>
+        //             Jumping: ${this.isJumping ? 'YES' : 'NO'}
+        //         `;
+        //     }
+        // }
 
+        // Change animation if needed (not during jump)
         if (this.currentAction != play && !this.isJumping) {
             const toPlay = this.animationsMap.get(play)
             const current = this.animationsMap.get(this.currentAction)
-
-            // Safety check: only proceed if both animations exist
-            if (toPlay && current) {
-                current.fadeOut(this.fadeDuration)
-                toPlay.reset().fadeIn(this.fadeDuration).play();
-                this.currentAction = play
+            
+            current.fadeOut(this.fadeDuration)
+            toPlay.reset().fadeIn(this.fadeDuration).play()
+            
+            // Increase walk animation speed
+            if (play === ANIMATIONS.WALK) {
+                toPlay.timeScale = 1.3  // 30% faster walk animation
             } else {
-                console.warn(`Animation not found: ${play} or ${this.currentAction}. Available animations:`, Array.from(this.animationsMap.keys()))
+                toPlay.timeScale = 1.0  // Normal speed for other animations
             }
+            
+            this.currentAction = play
         }
 
         // Only update mixer if not in frozen jump state
@@ -211,6 +209,14 @@ export class CharacterControls {
                     toPlay.weight = 1
                     toPlay.fadeIn(this.fadeDuration)
                     toPlay.play()
+                    
+                    // Set appropriate animation speed
+                    if (play === ANIMATIONS.WALK) {
+                        toPlay.timeScale = 1.3  // 30% faster walk animation
+                    } else {
+                        toPlay.timeScale = 1.0  // Normal speed for other animations
+                    }
+                    
                     this.currentAction = play
                 }
             }
@@ -261,26 +267,32 @@ export class CharacterControls {
     }
 
     directionOffset(keysPressed) {
-        var directionOffset = 0 // w
+        var directionOffset = 0 // w or arrow up
+        
+        // Check WASD first (priority), then fall back to arrow keys
+        const forward = keysPressed[W] || keysPressed[ARROW_UP]
+        const backward = keysPressed[S] || keysPressed[ARROW_DOWN]
+        const left = keysPressed[A] || keysPressed[ARROW_LEFT]
+        const right = keysPressed[D] || keysPressed[ARROW_RIGHT]
 
-        if (keysPressed[W]) {
-            if (keysPressed[A]) {
-                directionOffset = Math.PI / 4 // w+a
-            } else if (keysPressed[D]) {
-                directionOffset = - Math.PI / 4 // w+d
+        if (forward) {
+            if (left) {
+                directionOffset = Math.PI / 4 // forward+left
+            } else if (right) {
+                directionOffset = - Math.PI / 4 // forward+right
             }
-        } else if (keysPressed[S]) {
-            if (keysPressed[A]) {
-                directionOffset = Math.PI / 4 + Math.PI / 2 // s+a
-            } else if (keysPressed[D]) {
-                directionOffset = -Math.PI / 4 - Math.PI / 2 // s+d
+        } else if (backward) {
+            if (left) {
+                directionOffset = Math.PI / 4 + Math.PI / 2 // backward+left
+            } else if (right) {
+                directionOffset = -Math.PI / 4 - Math.PI / 2 // backward+right
             } else {
-                directionOffset = Math.PI // s
+                directionOffset = Math.PI // backward
             }
-        } else if (keysPressed[A]) {
-            directionOffset = Math.PI / 2 // a
-        } else if (keysPressed[D]) {
-            directionOffset = - Math.PI / 2 // d
+        } else if (left) {
+            directionOffset = Math.PI / 2 // left
+        } else if (right) {
+            directionOffset = - Math.PI / 2 // right
         }
 
         return directionOffset
