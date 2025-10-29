@@ -4,7 +4,7 @@ import { A, D, DIRECTIONS, S, W, ANIMATIONS, MODEL_ROTATION_OFFSET } from './uti
 
 export class CharacterControls {
 
-    constructor(model, mixer, animationsMap, orbitControl, camera, currentAction) {
+    constructor(model, mixer, animationsMap, orbitControl, camera, currentAction, jumpHeight = 2.5, jumpDuration = 0.6, jumpFreezeFrame = 0.3) {
         this.model = model
         this.mixer = mixer
         this.animationsMap = animationsMap
@@ -28,6 +28,17 @@ export class CharacterControls {
         this.fadeDuration = 0.2
         this.runVelocity = 5
         this.walkVelocity = 2
+        
+        // Jump state and constants
+        this.isJumping = false
+        this.jumpVelocity = 0
+        this.groundLevel = 0  // Store initial Y position as ground
+        this.jumpHeight = jumpHeight
+        this.jumpDuration = jumpDuration
+        this.jumpFreezeFrame = jumpFreezeFrame  // Model-specific freeze frame time
+        // Calculate physics constants for retro jump feel
+        this.gravity = (8 * jumpHeight) / (jumpDuration * jumpDuration)
+        this.initialJumpVelocity = (4 * jumpHeight) / (jumpDuration / 2)
 
         // Debug: log available animations
         console.log('=== CHARACTER CONTROLS DEBUG ===')
@@ -66,14 +77,41 @@ export class CharacterControls {
     switchRunToggle() {
         this.toggleRun = !this.toggleRun
     }
+    
+    startJump() {
+        // Only allow jump if on ground
+        if (!this.isJumping) {
+            this.isJumping = true
+            this.jumpVelocity = this.initialJumpVelocity
+            this.groundLevel = this.model.position.y
+            
+            // Play jump animation and freeze it at a specific frame
+            const jumpAction = this.animationsMap.get(ANIMATIONS.JUMP)
+            const currentAnim = this.animationsMap.get(this.currentAction)
+            if (jumpAction && currentAnim) {
+                currentAnim.fadeOut(this.fadeDuration)
+                jumpAction.reset().fadeIn(this.fadeDuration).play()
+                
+                // Pause the animation and set to model-specific freeze frame time
+                jumpAction.paused = false
+                jumpAction.time = this.jumpFreezeFrame
+                jumpAction.paused = true
+                
+                this.currentAction = ANIMATIONS.JUMP
+            }
+        }
+    }
 
     // Called each frame to update next state, movement, animations, etc.
     // Updated in animate() in main.js
     update(delta, keysPressed) {
         const directionPressed = DIRECTIONS.some(key => keysPressed[key] == true)
 
+        // Don't change animation if jumping
         var play = '';
-        if (directionPressed && this.toggleRun) {
+        if (this.isJumping) {
+            play = ANIMATIONS.JUMP
+        } else if (directionPressed && this.toggleRun) {
             play = ANIMATIONS.RUN
         } else if (directionPressed) {
             play = ANIMATIONS.WALK
@@ -96,12 +134,13 @@ export class CharacterControls {
                     <strong>Character Controls Debug</strong><br>
                     Keys: ${Object.keys(keysPressed).filter(k => keysPressed[k]).join(', ')}<br>
                     Animation: ${play} (${this.currentAction})<br>
-                    Run Mode: ${this.toggleRun ? 'ON' : 'OFF'}
+                    Run Mode: ${this.toggleRun ? 'ON' : 'OFF'}<br>
+                    Jumping: ${this.isJumping ? 'YES' : 'NO'}
                 `;
             }
         }
 
-        if (this.currentAction != play) {
+        if (this.currentAction != play && !this.isJumping) {
             const toPlay = this.animationsMap.get(play)
             const current = this.animationsMap.get(this.currentAction)
 
@@ -115,9 +154,47 @@ export class CharacterControls {
             }
         }
 
-        this.mixer.update(delta)
+        // Only update mixer if not in frozen jump state
+        if (!this.isJumping) {
+            this.mixer.update(delta)
+        }
 
-        if (this.currentAction == ANIMATIONS.RUN || this.currentAction == ANIMATIONS.WALK) {
+        // Handle jump physics
+        if (this.isJumping) {
+            // Apply gravity
+            this.jumpVelocity -= this.gravity * delta
+            this.model.position.y += this.jumpVelocity * delta
+            
+            // Check for landing
+            if (this.model.position.y <= this.groundLevel) {
+                this.model.position.y = this.groundLevel
+                this.isJumping = false
+                this.jumpVelocity = 0
+                
+                // Unpause the jump animation before transitioning
+                const jumpAction = this.animationsMap.get(ANIMATIONS.JUMP)
+                if (jumpAction) {
+                    jumpAction.paused = false
+                }
+                
+                // Return to appropriate animation based on movement
+                if (directionPressed) {
+                    play = this.toggleRun ? ANIMATIONS.RUN : ANIMATIONS.WALK
+                } else {
+                    play = ANIMATIONS.IDLE
+                }
+                
+                const toPlay = this.animationsMap.get(play)
+                const current = this.animationsMap.get(this.currentAction)
+                if (toPlay && current) {
+                    current.fadeOut(this.fadeDuration)
+                    toPlay.reset().fadeIn(this.fadeDuration).play()
+                    this.currentAction = play
+                }
+            }
+        }
+
+        if (this.currentAction == ANIMATIONS.RUN || this.currentAction == ANIMATIONS.WALK || this.isJumping) {
             // Calculate movement direction based on key presses
             var directionOffset = this.directionOffset(keysPressed)
             
@@ -132,11 +209,11 @@ export class CharacterControls {
             // Calculate the target rotation angle based on movement direction
             var targetAngle = Math.atan2(this.walkDirection.x, this.walkDirection.z) + this.modelRotationOffset
             
-            // Rotate model to face movement direction
+            // Rotate model to face movement direction instantly
             this.rotateQuarternion.setFromAxisAngle(this.rotateAngle, targetAngle)
-            this.model.quaternion.rotateTowards(this.rotateQuarternion, 0.2)
+            this.model.quaternion.copy(this.rotateQuarternion)
 
-            // run/walk velocity
+            // run/walk velocity (can move while jumping)
             const velocity = this.currentAction == ANIMATIONS.RUN ? this.runVelocity : this.walkVelocity
 
             // move model & camera

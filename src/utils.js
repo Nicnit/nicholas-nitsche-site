@@ -15,10 +15,7 @@ export const DIRECTIONS = [W, A, S, D]
 // Model file constant - change this to load a different GLB model
 // Make sure the file exists in the /public/models/ directory
 // The animations will automatically update based on the model file name
-export const CHARACTER_MODEL_FILE = 'Soldier.glb'  // Options: 'Soldier.glb', 'Robot.glb', or any other GLB file
-
-// Character scale factor - adjust this to make the character bigger or smaller
-export const CHARACTER_SCALE = 1//0.2  // 1.0 = normal size, 0.5 = half size, 2.0 = double size, etc.
+export const CHARACTER_MODEL_FILE = 'Robot.glb'  // Options: 'Soldier.glb', 'Robot.glb', or any other GLB file
 
 // Character rotation offset - DEPRECATED: Use MODEL_ROTATION_OFFSET instead
 // This is kept for backward compatibility but is now automatically determined
@@ -30,6 +27,15 @@ const MODEL_ORIENTATION_MAPPINGS = {
     'Robot.glb': true     // Robot faces -Z direction (needs 180° rotation)
 }
 
+// Jump animation freeze frame times (in seconds) - which frame to hold during jump
+const JUMP_FREEZE_FRAME_MAPPINGS = {
+    'Soldier.glb': 0.3,  // Mid-jump frame for Soldier
+    'Robot.glb': 0.25    // Mid-jump frame for Robot
+}
+
+// Character scale factor - adjust this to make the character bigger or smaller
+export const CHARACTER_SCALE = (CHARACTER_MODEL_FILE == 'Robot.glb') ? 0.2 : 1
+
 // Function to get rotation offset based on model file
 function getRotationOffsetForModel(modelFile) {
     const needsRotation = MODEL_ORIENTATION_MAPPINGS[modelFile];
@@ -40,26 +46,42 @@ function getRotationOffsetForModel(modelFile) {
     return needsRotation ? 0 : Math.PI; // 180° rotation if model faces -Z, 0° if +Z
 }
 
+// Function to get jump freeze frame time based on model file
+function getJumpFreezeFrameForModel(modelFile) {
+    const freezeTime = JUMP_FREEZE_FRAME_MAPPINGS[modelFile];
+    if (freezeTime === undefined) {
+        console.warn(`No jump freeze frame mapping found for model: ${modelFile}. Using default 0.3s.`);
+        return 0.3; // Default freeze frame time
+    }
+    return freezeTime;
+}
+
 // Export the rotation offset for the current model
 export const MODEL_ROTATION_OFFSET = getRotationOffsetForModel(CHARACTER_MODEL_FILE);
+
+// Export the jump freeze frame time for the current model
+export const MODEL_JUMP_FREEZE_FRAME = getJumpFreezeFrameForModel(CHARACTER_MODEL_FILE);
 
 // Animation mappings for different models
 const ANIMATION_MAPPINGS = {
     'Soldier.glb': {
         IDLE: 'Idle',
         WALK: 'Walk',
-        RUN: 'Run'
+        RUN: 'Run',
+        JUMP: 'Jump'
     },
     'Robot.glb': {
         IDLE: 'RobotArmature|Robot_Idle',
         WALK: 'RobotArmature|Robot_Walking',
-        RUN: 'RobotArmature|Robot_Running'
+        RUN: 'RobotArmature|Robot_Running',
+        JUMP: 'RobotArmature|Robot_Jump'
     }
     // Add more models here as needed
     // 'YourModel.glb': {
     //     IDLE: 'YourIdleAnimation',
     //     WALK: 'YourWalkAnimation',
-    //     RUN: 'YourRunAnimation'
+    //     RUN: 'YourRunAnimation',
+    //     JUMP: 'YourJumpAnimation'
     // }
 }
 
