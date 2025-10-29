@@ -12,6 +12,8 @@ const CHARACTER_OUTLINE_THICKNESS = 0.05  // Adjust this value to change charact
 // PROXIMITY INTERACTION CONSTANTS
 const ENABLE_PROXIMITY_ICONS = true  // Set to false to disable proximity icons
 const PROXIMITY_THRESHOLD = 5  // Distance to trigger icon (easily adjustable)
+const WALK_ZONE_MULTIPLIER = 1  // Walk zone is 1x the interaction range (same radius)
+const WALK_ZONE_THRESHOLD = PROXIMITY_THRESHOLD * WALK_ZONE_MULTIPLIER  // Distance to switch to walking
 const ICON_SIZE = 0.8  // Icon sprite size
 const ICON_BOB_SPEED = 2  // Animation speed
 const ICON_BOB_AMPLITUDE = 0.15  // Vertical movement range
@@ -25,6 +27,9 @@ const JUMP_DURATION = 0.5  // Total time for jump (up and down) in seconds
 // SCENE
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0xa8def0)
+
+// Track if character is near interactable (for jump prevention)
+let isCharacterNearInteractable = false
 
 // CAMERA
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -202,8 +207,8 @@ document.addEventListener('keydown', (event) => {
         return;
     }
     
-    // Handle Spacebar for jumping
-    if (event.key === ' ' && ENABLE_JUMPING && characterControls) {
+    // Handle Spacebar for jumping (disabled when near interactables)
+    if (event.key === ' ' && ENABLE_JUMPING && characterControls && !isCharacterNearInteractable) {
         characterControls.startJump();
         return;
     }
@@ -225,7 +230,10 @@ const clock = new THREE.Clock();
 function animate() {
     let mixerUpdateDelta = clock.getDelta();
     if (characterControls) {
-        characterControls.update(mixerUpdateDelta, keysPressed);
+        // Check if character is near any interactable object
+        const nearInteractable = isNearInteractable(characterControls.model.position);
+        isCharacterNearInteractable = nearInteractable; // Store for jump prevention
+        characterControls.update(mixerUpdateDelta, keysPressed, nearInteractable);
     }
     
     // Update proximity icons
@@ -456,4 +464,25 @@ function updateCurrentInteractable() {
             break;
         }
     }
+}
+
+// Check if character is within walk zone of any interactable object
+function isNearInteractable(characterPos) {
+    // Find all interactable objects in the scene
+    const interactables = [];
+    scene.traverse((object) => {
+        if (object.userData && object.userData.interactable === true) {
+            interactables.push(object);
+        }
+    });
+    
+    // Check distance to each interactable
+    for (let i = 0; i < interactables.length; i++) {
+        const distance = characterPos.distanceTo(interactables[i].position);
+        if (distance <= WALK_ZONE_THRESHOLD) {
+            return true;
+        }
+    }
+    
+    return false;
 }
