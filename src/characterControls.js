@@ -114,19 +114,27 @@ export class CharacterControls {
 
     // Called each frame to update next state, movement, animations, etc.
     // Updated in animate() in main.js
-    update(delta, keysPressed) {
+    update(delta, keysPressed, nearInteractable = false) {
         const directionPressed = DIRECTIONS.some(key => keysPressed[key] == true)
 
-        // Don't change animation if jumping
+        // Determine animation based on state and proximity
         var play = '';
-        if (this.isJumping) {
-            play = ANIMATIONS.JUMP
-        } else if (ENABLE_RUNNING && directionPressed && this.toggleRun) {
-            play = ANIMATIONS.RUN
-        } else if (directionPressed) {
-            play = ANIMATIONS.WALK
+        if (nearInteractable) {
+            // When near interactable: ONLY walk or idle (no jumping, no running)
+            if (directionPressed) {
+                play = ANIMATIONS.WALK
+            } else {
+                play = ANIMATIONS.IDLE
+            }
         } else {
-            play = ANIMATIONS.IDLE
+            // When NOT near interactable: normal behavior (run/jump/idle)
+            if (this.isJumping) {
+                play = ANIMATIONS.JUMP
+            } else if (directionPressed) {
+                play = ANIMATIONS.RUN
+            } else {
+                play = ANIMATIONS.IDLE
+            }
         }
 
         // Debug: log key presses and animation decisions
@@ -191,7 +199,8 @@ export class CharacterControls {
                 
                 // Return to appropriate animation based on movement
                 if (directionPressed) {
-                    play = (ENABLE_RUNNING && this.toggleRun) ? ANIMATIONS.RUN : ANIMATIONS.WALK
+                    // Use RUN instead of WALK by default
+                    play = ANIMATIONS.RUN
                 } else {
                     play = ANIMATIONS.IDLE
                 }
@@ -227,7 +236,8 @@ export class CharacterControls {
             this.model.quaternion.copy(this.rotateQuarternion)
 
             // run/walk velocity (can move while jumping)
-            const velocity = (ENABLE_RUNNING && this.currentAction == ANIMATIONS.RUN) ? this.runVelocity : this.walkVelocity
+            // Use walk velocity when near interactables, otherwise run velocity
+            const velocity = nearInteractable ? this.walkVelocity : this.runVelocity
 
             // move model & camera
             const moveX = this.walkDirection.x * velocity * delta
