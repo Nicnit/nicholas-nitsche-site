@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CharacterControls } from './characterControls.js'
-import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE, MODEL_JUMP_FREEZE_FRAME } from './utils.js'
+import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE, MODEL_JUMP_FREEZE_FRAME, ENABLE_RUNNING } from './utils.js'
 
 // OUTLINE SHADER CONSTANTS
 const ENABLE_OUTLINE_SHADER = false  // Set to false to disable outline shader globally
@@ -208,7 +208,8 @@ document.addEventListener('keydown', (event) => {
         return;
     }
     
-    if (event.shiftKey && characterControls) {
+    // Only handle shift for running if ENABLE_RUNNING is true
+    if (ENABLE_RUNNING && event.shiftKey && characterControls) {
         characterControls.switchRunToggle()
     } else {
         keysPressed[event.key.toLowerCase()] = true
