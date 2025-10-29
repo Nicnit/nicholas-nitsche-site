@@ -11,9 +11,7 @@ const CHARACTER_OUTLINE_THICKNESS = 0.05  // Adjust this value to change charact
 
 // PROXIMITY INTERACTION CONSTANTS
 const ENABLE_PROXIMITY_ICONS = true  // Set to false to disable proximity icons
-const PROXIMITY_THRESHOLD = 5  // Distance to trigger icon (easily adjustable)
-const WALK_ZONE_MULTIPLIER = 1  // Walk zone is 1x the interaction range (same radius)
-const WALK_ZONE_THRESHOLD = PROXIMITY_THRESHOLD * WALK_ZONE_MULTIPLIER  // Distance to switch to walking
+const PROXIMITY_THRESHOLD = 5  // Distance to trigger icon and walking zone (easily adjustable)
 const ICON_SIZE = 0.8  // Icon sprite size
 const ICON_BOB_SPEED = 2  // Animation speed
 const ICON_BOB_AMPLITUDE = 0.15  // Vertical movement range
@@ -213,12 +211,8 @@ document.addEventListener('keydown', (event) => {
         return;
     }
     
-    // Only handle shift for running if ENABLE_RUNNING is true
-    if (ENABLE_RUNNING && event.shiftKey && characterControls) {
-        characterControls.switchRunToggle()
-    } else {
-        keysPressed[event.key.toLowerCase()] = true
-    }
+    // Track key presses
+    keysPressed[event.key.toLowerCase()] = true
 }, false);
 document.addEventListener('keyup', (event) => {
     keyDisplayQueue.up(event.key);
@@ -467,22 +461,14 @@ function updateCurrentInteractable() {
 }
 
 // Check if character is within walk zone of any interactable object
+// Reuses proximityIcons array to avoid redundant scene traversal
 function isNearInteractable(characterPos) {
-    // Find all interactable objects in the scene
-    const interactables = [];
-    scene.traverse((object) => {
-        if (object.userData && object.userData.interactable === true) {
-            interactables.push(object);
-        }
-    });
-    
-    // Check distance to each interactable
-    for (let i = 0; i < interactables.length; i++) {
-        const distance = characterPos.distanceTo(interactables[i].position);
-        if (distance <= WALK_ZONE_THRESHOLD) {
+    for (let i = 0; i < proximityIcons.length; i++) {
+        const targetObject = proximityIcons[i].getTargetObject();
+        const distance = characterPos.distanceTo(targetObject.position);
+        if (distance <= PROXIMITY_THRESHOLD) {
             return true;
         }
     }
-    
     return false;
 }

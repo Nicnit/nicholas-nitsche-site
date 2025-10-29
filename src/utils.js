@@ -10,7 +10,11 @@ export const A = 'a'
 export const S = 's'
 export const D = 'd'
 export const SHIFT = 'shift'
-export const DIRECTIONS = [W, A, S, D]
+export const ARROW_UP = 'arrowup'
+export const ARROW_LEFT = 'arrowleft'
+export const ARROW_DOWN = 'arrowdown'
+export const ARROW_RIGHT = 'arrowright'
+export const DIRECTIONS = [W, A, S, D, ARROW_UP, ARROW_LEFT, ARROW_DOWN, ARROW_RIGHT]
 
 // Toggle running functionality on/off
 export const ENABLE_RUNNING = false  // Set to true to enable running with Shift key
