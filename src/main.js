@@ -3,7 +3,25 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CharacterControls } from './characterControls.js'
-import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE } from './utils.js'
+import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE, MODEL_JUMP_FREEZE_FRAME } from './utils.js'
+
+// OUTLINE SHADER CONSTANTS
+const ENABLE_OUTLINE_SHADER = false  // Set to false to disable outline shader globally
+const CHARACTER_OUTLINE_THICKNESS = 0.05  // Adjust this value to change character outline thickness
+
+// PROXIMITY INTERACTION CONSTANTS
+const ENABLE_PROXIMITY_ICONS = true  // Set to false to disable proximity icons
+const PROXIMITY_THRESHOLD = 5  // Distance to trigger icon (easily adjustable)
+const ICON_SIZE = 0.8  // Icon sprite size
+const ICON_BOB_SPEED = 2  // Animation speed
+const ICON_BOB_AMPLITUDE = 0.15  // Vertical movement range
+const ICON_HEIGHT_OFFSET = 2.5  // Height above object
+
+// JUMP CONSTANTS
+const ENABLE_JUMPING = true  // Set to false to disable jumping
+const JUMP_HEIGHT = 2.5  // Maximum jump height in units
+const JUMP_DURATION = 0.6  // Total time for jump (up and down) in seconds
+const JUMP_FREEZE_FRAME_TIME = 0.3  // Time in animation to freeze at (in seconds) - will be overridden by model-specific value
 
 // SCENE
 const scene = new THREE.Scene()
@@ -46,6 +64,74 @@ dirLight.shadow.mapSize.width = 4096;
 dirLight.shadow.mapSize.height = 4096;
 scene.add(dirLight);
 
+// PROXIMITY ICON CLASS
+class ProximityIcon {
+    constructor(scene, texture, targetObject) {
+        this.scene = scene;
+        this.targetObject = targetObject;
+        this.visible = false;
+        this.bobTime = 0;
+        
+        // Create sprite material with texture
+        const spriteMaterial = new THREE.SpriteMaterial({
+            map: texture,
+            transparent: true,
+            opacity: 0,
+            depthTest: false,  // Always render on top
+            depthWrite: false
+        });
+        
+        this.sprite = new THREE.Sprite(spriteMaterial);
+        this.sprite.scale.set(ICON_SIZE, ICON_SIZE, 1);
+        this.scene.add(this.sprite);
+        
+        this.targetOpacity = 0;
+        this.currentOpacity = 0;
+    }
+    
+    update(deltaTime, characterPos, cameraPos) {
+        if (!ENABLE_PROXIMITY_ICONS) return;
+        
+        // Check proximity
+        const distance = characterPos.distanceTo(this.targetObject.position);
+        const shouldShow = distance < PROXIMITY_THRESHOLD;
+        
+        // Update target opacity
+        this.targetOpacity = shouldShow ? 1 : 0;
+        
+        // Smooth fade
+        const fadeSpeed = 5;
+        this.currentOpacity += (this.targetOpacity - this.currentOpacity) * fadeSpeed * deltaTime;
+        this.sprite.material.opacity = this.currentOpacity;
+        
+        if (this.currentOpacity > 0.01) {
+            // Update bobbing animation
+            this.bobTime += deltaTime * ICON_BOB_SPEED;
+            const bobOffset = Math.sin(this.bobTime) * ICON_BOB_AMPLITUDE;
+            
+            // Position icon above target object
+            this.sprite.position.copy(this.targetObject.position);
+            this.sprite.position.y += ICON_HEIGHT_OFFSET + bobOffset;
+            
+            // Billboard effect - face camera
+            this.sprite.quaternion.copy(camera.quaternion);
+        }
+    }
+    
+    isVisible() {
+        return this.currentOpacity > 0.5;
+    }
+    
+    getTargetObject() {
+        return this.targetObject;
+    }
+    
+    destroy() {
+        this.scene.remove(this.sprite);
+        this.sprite.material.dispose();
+    }
+}
+
 // FLOOR
 generateFloor()
 
@@ -58,11 +144,14 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
     model.scale.set(CHARACTER_SCALE, CHARACTER_SCALE, CHARACTER_SCALE);
     
     model.traverse(function (object) {
-        if (object.isMesh) {
+        if (object.isMesh || object.isSkinnedMesh) {
+            console.log('Found mesh:', object.type, 'isSkinnedMesh:', object.isSkinnedMesh);
             object.castShadow = true;
             // Ensure geometry has proper normals for solidify effect
             object.geometry.computeVertexNormals();
-            solidify(object, 2);
+            if (ENABLE_OUTLINE_SHADER) {
+                solidify(object, CHARACTER_OUTLINE_THICKNESS);
+            }
         }
     });
     scene.add(model);
@@ -74,7 +163,7 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
         animationsMap.set(a.name, mixer.clipAction(a))
     })
 
-    characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE)
+    characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE, JUMP_HEIGHT, JUMP_DURATION, MODEL_JUMP_FREEZE_FRAME)
 });
 
 
@@ -97,6 +186,29 @@ debugDiv.innerHTML = 'Character Controls Debug<br>Waiting for model to load...';
 document.body.appendChild(debugDiv);
 document.addEventListener('keydown', (event) => {
     keyDisplayQueue.down(event.key)
+    
+    // Handle E key for interaction (toggle open/close)
+    if (event.key.toLowerCase() === 'e') {
+        if (messageVisible) {
+            hideInteractionMessage();
+        } else if (currentInteractableObject) {
+            showInteractionMessage(currentInteractableObject);
+        }
+        return;
+    }
+    
+    // Handle ESC key to close message
+    if (event.key === 'Escape') {
+        hideInteractionMessage();
+        return;
+    }
+    
+    // Handle Spacebar for jumping
+    if (event.key === ' ' && ENABLE_JUMPING && characterControls) {
+        characterControls.startJump();
+        return;
+    }
+    
     if (event.shiftKey && characterControls) {
         characterControls.switchRunToggle()
     } else {
@@ -115,6 +227,20 @@ function animate() {
     if (characterControls) {
         characterControls.update(mixerUpdateDelta, keysPressed);
     }
+    
+    // Update proximity icons
+    if (ENABLE_PROXIMITY_ICONS && characterControls && proximityIcons.length > 0) {
+        const characterPos = characterControls.model.position;
+        const cameraPos = camera.position;
+        
+        proximityIcons.forEach(icon => {
+            icon.update(mixerUpdateDelta, characterPos, cameraPos);
+        });
+        
+        // Update which object is currently interactable
+        updateCurrentInteractable();
+    }
+    
     orbitControls.update()
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
@@ -179,13 +305,37 @@ const solidify = (mesh, thickness = 0.02) => {
     mesh.geometry.computeVertexNormals();
   }
   
-  const THICKNESS = thickness;
   const geometry = mesh.geometry.clone(); // Clone to avoid modifying original
+  
+  // Check if this mesh needs skinning support
+  const needsSkinning = mesh.isSkinnedMesh;
+  
   const material = new THREE.ShaderMaterial({
     vertexShader: /* glsl */ `
+      ${needsSkinning ? `
+        #include <skinning_pars_vertex>
+      ` : ''}
+      
       void main() {
-        vec3 newPosition = position + normal * ${THICKNESS};
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+        ${needsSkinning ? `
+          #include <beginnormal_vertex>
+          #include <skinbase_vertex>
+          #include <skinnormal_vertex>
+          
+          #include <begin_vertex>
+          #include <skinning_vertex>
+          
+          // Apply outline offset AFTER skinning, using bone-transformed normal
+          transformed = transformed + objectNormal * ${thickness.toFixed(6)};
+          
+          #include <project_vertex>
+        ` : `
+          #include <begin_vertex>
+          // Apply outline offset
+          transformed = position + normal * ${thickness.toFixed(6)};
+          
+          #include <project_vertex>
+        `}
       }
     `,
     fragmentShader: /* glsl */ `
@@ -196,12 +346,33 @@ const solidify = (mesh, thickness = 0.02) => {
     side: THREE.BackSide
   })
 
-  const outline = new THREE.Mesh(geometry, material)
-  outline.position.copy(mesh.position)
-  outline.rotation.copy(mesh.rotation)
-  outline.quaternion.copy(mesh.quaternion)
-  outline.scale.copy(mesh.scale)
-  scene.add(outline)
+  let outline;
+  
+  // Check if this is a SkinnedMesh (for animated character models)
+  if (mesh.isSkinnedMesh) {
+    // Create a SkinnedMesh for animated models
+    outline = new THREE.SkinnedMesh(geometry, material);
+    
+    // Copy skeleton and bind matrix from original mesh
+    outline.skeleton = mesh.skeleton;
+    outline.bindMatrix = mesh.bindMatrix;
+    outline.bindMatrixInverse = mesh.bindMatrixInverse;
+    
+    // Add as child of the mesh's parent to inherit transformations and animations
+    if (mesh.parent) {
+      mesh.parent.add(outline);
+    } else {
+      scene.add(outline);
+    }
+  } else {
+    // Create regular Mesh for static objects (cube, floor)
+    outline = new THREE.Mesh(geometry, material);
+    outline.position.copy(mesh.position);
+    outline.rotation.copy(mesh.rotation);
+    outline.quaternion.copy(mesh.quaternion);
+    outline.scale.copy(mesh.scale);
+    scene.add(outline);
+  }
 }
 
 // FINAL ADD MODEL METHOD (yt1 shader)
@@ -216,8 +387,73 @@ const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
 cube.position.set(5, 1, 0); // Position the cube to the right of the character
 cube.castShadow = true;
 cube.receiveShadow = true;
+
+// Tag cube as interactable with custom message
+cube.userData.interactable = true;
+cube.userData.message = "This is a mysterious green cube. What could it be for?";
+
 scene.add(cube);
 
 // Ensure cube has proper normals and solidify it
 cube.geometry.computeVertexNormals();
-solidify(cube, 0.1);
+if (ENABLE_OUTLINE_SHADER) {
+    solidify(cube, 0.1);
+}
+
+// PROXIMITY ICON SYSTEM
+const interactableObjects = [];
+const proximityIcons = [];
+
+// Load icon texture and setup proximity icons
+if (ENABLE_PROXIMITY_ICONS) {
+    const textureLoader = new THREE.TextureLoader();
+    textureLoader.load('/EtoInteract.png', (texture) => {
+        // Add cube as interactable
+        interactableObjects.push(cube);
+        const cubeIcon = new ProximityIcon(scene, texture, cube);
+        proximityIcons.push(cubeIcon);
+        
+        console.log('Proximity icon system initialized');
+    }, undefined, (error) => {
+        console.error('Error loading proximity icon texture:', error);
+    });
+}
+
+// INTERACTION MESSAGE SYSTEM
+let currentInteractableObject = null;
+let messageVisible = false;
+
+// Show interaction message
+function showInteractionMessage(object) {
+    const message = object.userData.message || "No message set for this object.";
+    const messageText = document.getElementById('message-text');
+    const messageDiv = document.getElementById('interaction-message');
+    
+    if (messageText && messageDiv) {
+        messageText.textContent = message;
+        messageDiv.classList.remove('hidden');
+        messageDiv.classList.add('visible');
+        messageVisible = true;
+    }
+}
+
+// Hide interaction message
+function hideInteractionMessage() {
+    const messageDiv = document.getElementById('interaction-message');
+    if (messageDiv) {
+        messageDiv.classList.remove('visible');
+        messageDiv.classList.add('hidden');
+        messageVisible = false;
+    }
+}
+
+// Update which object is currently interactable
+function updateCurrentInteractable() {
+    currentInteractableObject = null;
+    for (let i = 0; i < proximityIcons.length; i++) {
+        if (proximityIcons[i].isVisible()) {
+            currentInteractableObject = proximityIcons[i].getTargetObject();
+            break;
+        }
+    }
+}
