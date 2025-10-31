@@ -4,7 +4,7 @@ import { A, D, DIRECTIONS, S, W, ARROW_UP, ARROW_LEFT, ARROW_DOWN, ARROW_RIGHT, 
 
 export class CharacterControls {
 
-    constructor(model, mixer, animationsMap, orbitControl, camera, currentAction, jumpHeight = 2.5, jumpDuration = 0.6, jumpFreezeFrame = 0.3) {
+    constructor(model, mixer, animationsMap, orbitControl, camera, currentAction, jumpHeight = 2.5, jumpDuration = 0.6, jumpFreezeFrame = 0.3, collisionMeshes = []) {
         this.model = model
         this.mixer = mixer
         this.animationsMap = animationsMap
@@ -22,6 +22,11 @@ export class CharacterControls {
         
         // Model orientation offset - automatically determined based on model file
         this.modelRotationOffset = MODEL_ROTATION_OFFSET
+        
+        // Collision detection
+        this.collisionMeshes = collisionMeshes
+        this.raycaster = new THREE.Raycaster()
+        this.collisionDistance = 0.5  // How close to get before collision
         
         // constants
         this.fadeDuration = 0.2
@@ -245,9 +250,17 @@ export class CharacterControls {
             // Use walk velocity when near interactables, otherwise run velocity
             const velocity = nearInteractable ? this.walkVelocity : this.runVelocity
 
-            // move model & camera
+            // Calculate proposed movement
             const moveX = this.walkDirection.x * velocity * delta
             const moveZ = this.walkDirection.z * velocity * delta
+            
+            // Check collision before moving
+            if (this.checkCollision(moveX, moveZ)) {
+                // Collision detected, don't move
+                return;
+            }
+            
+            // No collision, apply movement
             this.model.position.x += moveX
             this.model.position.z += moveZ
             this.updateCameraTarget(moveX, moveZ)
@@ -296,5 +309,44 @@ export class CharacterControls {
         }
 
         return directionOffset
+    }
+
+    checkCollision(moveX, moveZ) {
+        // Skip collision check if no collision meshes loaded yet
+        if (this.collisionMeshes.length === 0) {
+            return false;
+        }
+
+        // Calculate the new position
+        const newPosition = new THREE.Vector3(
+            this.model.position.x + moveX,
+            this.model.position.y + 0.5, // Check at character center height
+            this.model.position.z + moveZ
+        );
+
+        // Cast rays in 8 directions (forward, back, left, right, and diagonals)
+        const directions = [
+            new THREE.Vector3(1, 0, 0),   // right
+            new THREE.Vector3(-1, 0, 0),  // left
+            new THREE.Vector3(0, 0, 1),   // forward
+            new THREE.Vector3(0, 0, -1),  // back
+            new THREE.Vector3(1, 0, 1).normalize(),   // forward-right
+            new THREE.Vector3(-1, 0, 1).normalize(),  // forward-left
+            new THREE.Vector3(1, 0, -1).normalize(),  // back-right
+            new THREE.Vector3(-1, 0, -1).normalize()  // back-left
+        ];
+
+        // Check each direction
+        for (let direction of directions) {
+            this.raycaster.set(newPosition, direction);
+            const intersects = this.raycaster.intersectObjects(this.collisionMeshes, false);
+            
+            // If any ray hits something within collision distance, block movement
+            if (intersects.length > 0 && intersects[0].distance < this.collisionDistance) {
+                return true; // Collision detected
+            }
+        }
+
+        return false; // No collision
     }
 }
