@@ -22,12 +22,20 @@ const ENABLE_JUMPING = true  // Set to false to disable jumping
 const JUMP_HEIGHT = .4  // Maximum jump height in units
 const JUMP_DURATION = 0.5  // Total time for jump (up and down) in seconds
 
+// ENVIRONMENT TRANSFORM CONSTANTS (easily changeable)
+const ENVIRONMENT_POSITION = new THREE.Vector3(0, 0, 0)  // X, Y, Z position
+const ENVIRONMENT_ROTATION = new THREE.Euler(0, 0, 0)     // X, Y, Z rotation in radians
+const ENVIRONMENT_SCALE = new THREE.Vector3(1, 1, 1)      // X, Y, Z scale
+
 // SCENE
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0xa8def0)
 
 // Track if character is near interactable (for jump prevention)
 let isCharacterNearInteractable = false
+
+// Store environment meshes for collision detection
+const environmentCollisionMeshes = []
 
 // CAMERA
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -137,6 +145,9 @@ class ProximityIcon {
 // FLOOR
 generateFloor()
 
+// LOAD ENVIRONMENT MODELS
+loadEnvironmentModels()
+
 // MODEL WITH ANIMATIONS
 var characterControls
 new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
@@ -165,7 +176,7 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
         animationsMap.set(a.name, mixer.clipAction(a))
     })
 
-    characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE, JUMP_HEIGHT, JUMP_DURATION, MODEL_JUMP_FREEZE_FRAME)
+    characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE, JUMP_HEIGHT, JUMP_DURATION, MODEL_JUMP_FREEZE_FRAME, environmentCollisionMeshes)
 });
 
 
@@ -297,6 +308,82 @@ function generateFloor() {
 function wrapAndRepeatTexture (map) {
     map.wrapS = map.wrapT = THREE.RepeatWrapping
     map.repeat.x = map.repeat.y = 10
+}
+
+// LOAD ENVIRONMENT MODELS (Opaque and Transparent parts)
+function loadEnvironmentModels() {
+    const gltfLoader = new GLTFLoader();
+    
+    // Load the opaque environment model
+    gltfLoader.load('/Environment/Combined_Environment_Opaque.glb', function(gltf) {
+        console.log('Combined_Environment_Opaque loaded:', gltf);
+        const opaqueModel = gltf.scene;
+        
+        // Apply configurable transform
+        opaqueModel.position.copy(ENVIRONMENT_POSITION);
+        opaqueModel.rotation.copy(ENVIRONMENT_ROTATION);
+        opaqueModel.scale.copy(ENVIRONMENT_SCALE);
+        
+        // Enable shadows and store meshes for collision
+        opaqueModel.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                
+                // Add to collision meshes array
+                environmentCollisionMeshes.push(child);
+                
+                console.log('Opaque mesh:', child.name, 'Material:', child.material?.name);
+            }
+        });
+        
+        scene.add(opaqueModel);
+        console.log('Opaque environment added to scene');
+        console.log('Total collision meshes:', environmentCollisionMeshes.length);
+        
+    }, undefined, function(error) {
+        console.error('Error loading opaque environment:', error);
+    });
+    
+    // Load the transparent environment model
+    gltfLoader.load('/Environment/Combined_Environment_Transparent.glb', function(gltf) {
+        console.log('Combined_Environment_Transparent loaded:', gltf);
+        const transparentModel = gltf.scene;
+        
+        // Apply the exact same configurable transform
+        transparentModel.position.copy(ENVIRONMENT_POSITION);
+        transparentModel.rotation.copy(ENVIRONMENT_ROTATION);
+        transparentModel.scale.copy(ENVIRONMENT_SCALE);
+        
+        // Configure transparent materials and enable shadows
+        transparentModel.traverse((child) => {
+            if (child.isMesh) {
+                // Ensure transparency is properly configured
+                if (child.material) {
+                    child.material.transparent = true;
+                    // Keep existing opacity or set a default
+                    if (child.material.opacity === undefined || child.material.opacity === 1) {
+                        child.material.opacity = 0.5; // Default semi-transparent
+                    }
+                    child.material.needsUpdate = true;
+                }
+                child.castShadow = true;
+                child.receiveShadow = true;
+                
+                // Add to collision meshes array
+                environmentCollisionMeshes.push(child);
+                
+                console.log('Transparent mesh:', child.name, 'Material:', child.material?.name, 'Opacity:', child.material?.opacity);
+            }
+        });
+        
+        scene.add(transparentModel);
+        console.log('Transparent environment added to scene');
+        console.log('Total collision meshes:', environmentCollisionMeshes.length);
+        
+    }, undefined, function(error) {
+        console.error('Error loading transparent environment:', error);
+    });
 }
 
 // SHADER (yt1 shader)
