@@ -27,6 +27,9 @@ const ENVIRONMENT_POSITION = new THREE.Vector3(0, 0, 0)  // X, Y, Z position
 const ENVIRONMENT_ROTATION = new THREE.Euler(0, 0, 0)     // X, Y, Z rotation in radians
 const ENVIRONMENT_SCALE = new THREE.Vector3(1, 1, 1)      // X, Y, Z scale
 
+// CHARACTER Y OFFSET CONSTANT
+const CHARACTER_Y_OFFSET = 0.3  // Raise all character models by this amount
+
 // SCENE
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0xa8def0)
@@ -39,8 +42,8 @@ const environmentCollisionMeshes = []
 
 // CAMERA
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.y = 5;
-camera.position.z = 5;
+camera.position.y = 4;
+camera.position.z = 3;
 camera.position.x = 0;
 
 // RENDERER
@@ -52,8 +55,8 @@ renderer.shadowMap.enabled = true
 // CONTROLS
 const orbitControls = new OrbitControls(camera, renderer.domElement);
 orbitControls.enableDamping = true
-orbitControls.minDistance = 5
-orbitControls.maxDistance = 15
+orbitControls.minDistance = 3
+orbitControls.maxDistance = 12
 orbitControls.enablePan = false
 orbitControls.maxPolarAngle = Math.PI / 2 - 0.05
 orbitControls.update();
@@ -156,6 +159,9 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
     // Scale down the character model (adjust the scale factor as needed)
     model.scale.set(CHARACTER_SCALE, CHARACTER_SCALE, CHARACTER_SCALE);
     
+    // Apply Y offset to raise the character
+    model.position.y = CHARACTER_Y_OFFSET;
+    
     model.traverse(function (object) {
         if (object.isMesh || object.isSkinnedMesh) {
             console.log('Found mesh:', object.type, 'isSkinnedMesh:', object.isSkinnedMesh);
@@ -230,6 +236,9 @@ document.addEventListener('keyup', (event) => {
     keysPressed[event.key.toLowerCase()] = false
 }, false);
 
+// Array to store robot mixers for animation updates
+const robotMixers = [];
+
 const clock = new THREE.Clock();
 // ANIMATE
 function animate() {
@@ -239,7 +248,17 @@ function animate() {
         const nearInteractable = isNearInteractable(characterControls.model.position);
         isCharacterNearInteractable = nearInteractable; // Store for jump prevention
         characterControls.update(mixerUpdateDelta, keysPressed, nearInteractable);
+        
+        // Update debug display with character position and rotation
+        const pos = characterControls.model.position;
+        const rotationY = THREE.MathUtils.radToDeg(characterControls.model.rotation.y);
+        debugDiv.innerHTML = `Character Position:<br>X: ${pos.x.toFixed(2)}<br>Y: ${pos.y.toFixed(2)}<br>Z: ${pos.z.toFixed(2)}<br>Rotation Y: ${rotationY.toFixed(2)}°`;
     }
+    
+    // Update robot animations
+    robotMixers.forEach(mixer => {
+        mixer.update(mixerUpdateDelta);
+    });
     
     // Update proximity icons
     if (ENABLE_PROXIMITY_ICONS && characterControls && proximityIcons.length > 0) {
@@ -310,79 +329,74 @@ function wrapAndRepeatTexture (map) {
     map.repeat.x = map.repeat.y = 10
 }
 
-// LOAD ENVIRONMENT MODELS (Opaque and Transparent parts)
+// LOAD ENVIRONMENT MODELS (Individual Chunks)
 function loadEnvironmentModels() {
     const gltfLoader = new GLTFLoader();
     
-    // Load the opaque environment model
-    gltfLoader.load('/Environment/Combined_Environment_Opaque.glb', function(gltf) {
-        console.log('Combined_Environment_Opaque loaded:', gltf);
-        const opaqueModel = gltf.scene;
-        
-        // Apply configurable transform
-        opaqueModel.position.copy(ENVIRONMENT_POSITION);
-        opaqueModel.rotation.copy(ENVIRONMENT_ROTATION);
-        opaqueModel.scale.copy(ENVIRONMENT_SCALE);
-        
-        // Enable shadows and store meshes for collision
-        opaqueModel.traverse((child) => {
-            if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
-                
-                // Add to collision meshes array
-                environmentCollisionMeshes.push(child);
-                
-                console.log('Opaque mesh:', child.name, 'Material:', child.material?.name);
-            }
-        });
-        
-        scene.add(opaqueModel);
-        console.log('Opaque environment added to scene');
-        console.log('Total collision meshes:', environmentCollisionMeshes.length);
-        
-    }, undefined, function(error) {
-        console.error('Error loading opaque environment:', error);
-    });
+    // List of all chunk files to load
+    const chunkFiles = [
+        'gt_14008_1.glb',
+        'gt_15757_1.glb',
+        'gt_17309_1.glb',
+        'gt_18745_1.glb',
+        'gt_22545_1.glb',
+        'gt_24011_1.glb',
+        'gt_25337_1.glb',
+        'gt_28303_1.glb',
+        'gt_4903_1.glb',
+        'gt_5625_1.glb',
+        'gt_6299_1.glb',
+        'gt_73_1.glb',
+        'gt_7303_1.glb',
+        'gt_731_1.glb',
+        'gt_9454_1.glb'
+    ];
     
-    // Load the transparent environment model
-    gltfLoader.load('/Environment/Combined_Environment_Transparent.glb', function(gltf) {
-        console.log('Combined_Environment_Transparent loaded:', gltf);
-        const transparentModel = gltf.scene;
-        
-        // Apply the exact same configurable transform
-        transparentModel.position.copy(ENVIRONMENT_POSITION);
-        transparentModel.rotation.copy(ENVIRONMENT_ROTATION);
-        transparentModel.scale.copy(ENVIRONMENT_SCALE);
-        
-        // Configure transparent materials and enable shadows
-        transparentModel.traverse((child) => {
-            if (child.isMesh) {
-                // Ensure transparency is properly configured
-                if (child.material) {
-                    child.material.transparent = true;
-                    // Keep existing opacity or set a default
-                    if (child.material.opacity === undefined || child.material.opacity === 1) {
-                        child.material.opacity = 0.5; // Default semi-transparent
+    let loadedChunks = 0;
+    const totalChunks = chunkFiles.length;
+    
+    // Load each chunk file
+    chunkFiles.forEach((chunkFile) => {
+        gltfLoader.load(`/Environment/Chunks/${chunkFile}`, function(gltf) {
+            console.log(`${chunkFile} loaded`);
+            const chunkModel = gltf.scene;
+            
+            // Apply configurable transform
+            chunkModel.position.copy(ENVIRONMENT_POSITION);
+            chunkModel.rotation.copy(ENVIRONMENT_ROTATION);
+            chunkModel.scale.copy(ENVIRONMENT_SCALE);
+            
+            // Enable shadows and store meshes for collision
+            chunkModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    
+                    // Add to collision meshes array
+                    environmentCollisionMeshes.push(child);
+                    
+                    // Handle transparency if material has transparency
+                    if (child.material && child.material.transparent) {
+                        if (child.material.opacity === undefined || child.material.opacity === 1) {
+                            child.material.opacity = 0.5;
+                        }
+                        child.material.needsUpdate = true;
                     }
-                    child.material.needsUpdate = true;
                 }
-                child.castShadow = true;
-                child.receiveShadow = true;
-                
-                // Add to collision meshes array
-                environmentCollisionMeshes.push(child);
-                
-                console.log('Transparent mesh:', child.name, 'Material:', child.material?.name, 'Opacity:', child.material?.opacity);
+            });
+            
+            scene.add(chunkModel);
+            loadedChunks++;
+            
+            console.log(`Chunk ${loadedChunks}/${totalChunks} loaded: ${chunkFile}`);
+            if (loadedChunks === totalChunks) {
+                console.log('All environment chunks loaded successfully!');
+                console.log('Total collision meshes:', environmentCollisionMeshes.length);
             }
+            
+        }, undefined, function(error) {
+            console.error(`Error loading chunk ${chunkFile}:`, error);
         });
-        
-        scene.add(transparentModel);
-        console.log('Transparent environment added to scene');
-        console.log('Total collision meshes:', environmentCollisionMeshes.length);
-        
-    }, undefined, function(error) {
-        console.error('Error loading transparent environment:', error);
     });
 }
 
@@ -488,6 +502,103 @@ cube.geometry.computeVertexNormals();
 if (ENABLE_OUTLINE_SHADER) {
     solidify(cube, 0.1);
 }
+
+// WAVING ROBOTS
+// Function to load a waving robot at a specific position and rotation
+function loadWavingRobot(x, y, z, rotationYDegrees) {
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load('/models/Robot.glb', function(gltf) {
+        const robotModel = gltf.scene;
+        
+        // Create a parent group to hold the robot
+        // This prevents animations from overriding the rotation
+        const robotGroup = new THREE.Group();
+        robotGroup.position.set(x, y, z);
+        robotGroup.rotation.y = THREE.MathUtils.degToRad(rotationYDegrees);
+        
+        // Scale the robot model (not the group)
+        robotModel.scale.set(0.2, 0.2, 0.2);
+        
+        // Enable shadows and materials
+        robotModel.traverse((child) => {
+            if (child.isMesh || child.isSkinnedMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                
+                // Ensure materials respond to lighting
+                if (child.material) {
+                    child.material.needsUpdate = true;
+                }
+                
+                if (ENABLE_OUTLINE_SHADER) {
+                    child.geometry.computeVertexNormals();
+                    solidify(child, CHARACTER_OUTLINE_THICKNESS);
+                }
+            }
+        });
+        
+        // Add robot to the group, then group to scene
+        robotGroup.add(robotModel);
+        scene.add(robotGroup);
+        
+        console.log(`Robot loaded at (${x}, ${y}, ${z}) with rotation ${rotationYDegrees}°`);
+        
+        // Setup animations
+        const gltfAnimations = gltf.animations;
+        const mixer = new THREE.AnimationMixer(robotModel);
+        robotMixers.push(mixer);
+        
+        // Log available animations for debugging (only once)
+        if (robotMixers.length === 1) {
+            console.log('Robot animations available:', gltfAnimations.map(a => a.name));
+        }
+        
+        // Try to find and play a waving animation
+        let waveAnimation = gltfAnimations.find(a => 
+            a.name.toLowerCase().includes('wave') || 
+            a.name.toLowerCase().includes('waving')
+        );
+        
+        if (waveAnimation) {
+            const waveAction = mixer.clipAction(waveAnimation);
+            waveAction.play();
+            if (robotMixers.length === 1) {
+                console.log(`Playing wave animation: ${waveAnimation.name}`);
+            }
+        } else {
+            // Fallback to idle animation if no wave animation found
+            const idleAnimation = gltfAnimations.find(a => a.name === 'RobotArmature|Robot_Idle');
+            if (idleAnimation) {
+                const idleAction = mixer.clipAction(idleAnimation);
+                idleAction.play();
+                if (robotMixers.length === 1) {
+                    console.log('Wave animation not found, playing idle animation');
+                }
+            }
+        }
+        
+    }, undefined, function(error) {
+        console.error('Error loading robot:', error);
+    });
+}
+
+// Load waving robots at specified positions
+const robotPositions = [
+    { x: 16.4, z: 27.53, rotation: 25 },
+    { x: 12.03, z: 23.34, rotation: 48.31 },
+    { x: 24.45, z: 40.95, rotation: 4.94 },
+    { x: 29.23, z: 52.79, rotation: 13.96 },
+    { x: 31.24, z: 57.33, rotation: -1.51 },
+    { x: 35.79, z: 70.31, rotation: -84.94 },
+    { x: 21.51, z: 72.72, rotation: 24.48 },
+    { x: 20.03, z: 77.02, rotation: 31.68 },
+    { x: 5.94, z: 78.78, rotation: -32.5 },
+    { x: 0.95, z: 73.66, rotation: 57.31 }
+];
+
+robotPositions.forEach(pos => {
+    loadWavingRobot(pos.x, CHARACTER_Y_OFFSET, pos.z, pos.rotation);
+});
 
 // PROXIMITY ICON SYSTEM
 const interactableObjects = [];
