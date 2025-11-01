@@ -117,7 +117,9 @@
   </head>
   <body>
     <header>
-    <video class="hero-video" autoplay loop muted playsinline aria-label="Background reel"><source src="/Environment/Media/CineInnovativeRoomPan.mp4" type="video/mp4" /></video>
+    <video class="hero-video" autoplay loop muted playsinline preload="auto" aria-label="Background reel">
+      <source src="/Media/CineInnovativeRoomPan.mp4" type="video/mp4" />
+    </video>
         <div class="video-overlay"></div>
         <div class="video-fade"></div>
         <div class="header-content">
@@ -175,7 +177,7 @@
 
             <section id="projects">
                 <h2>Projects</h2>
-        <div class="experience-item reveal-enabled" id="projects-experience" data-reveal-img="/Environment/Media/Temperance.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="projects-experience" data-reveal-img="/Media/Temperance.png" data-reveal-radius="0.4">
           <canvas class="reveal-layer"></canvas>
           <div class="experience-content">
             <div class="company">
@@ -197,7 +199,7 @@
             <section id="experience">
                 <h2>Experience</h2>
                 
-        <div class="experience-item reveal-enabled" id="cine-experience" data-reveal-img="/Environment/Media/CineRoomFlipped.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="cine-experience" data-reveal-img="/Media/CineRoomFlipped.png" data-reveal-radius="0.4">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-image">🎬</div>
                     <div class="experience-content">
@@ -214,7 +216,7 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="programmer-designer" data-reveal-img="/Environment/Media/ThreeTwoOneshot.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="programmer-designer" data-reveal-img="/Media/ThreeTwoOneCode.png" data-reveal-radius="0.4">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-image">🎮</div>
                     <div class="experience-content">
@@ -233,7 +235,7 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="patriam-experience" data-reveal-img="/Environment/Media/Thenithria.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="patriam-experience" data-reveal-img="/Media/Thenithria.png" data-reveal-radius="0.4">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-image">⚔️</div>
                     <div class="experience-content">
@@ -249,7 +251,7 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="modeler-experience" data-reveal-img="/Environment/Media/BonBonFire.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="modeler-experience" data-reveal-img="/Media/BonBonFire.png" data-reveal-radius="0.4">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-image">🎨</div>
                     <div class="experience-content">
@@ -394,6 +396,26 @@
       // "Don't click me" button - navigate to Three.js world
       const dont = document.getElementById('dont-click');
       if (dont) dont.addEventListener('click', () => window.location.href = 'world.html');
+
+      // Ensure video plays (handle autoplay restrictions)
+      const video = document.querySelector('.hero-video');
+      if (video) {
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(error => {
+            console.warn('Video autoplay failed:', error);
+            // If autoplay fails, try playing after user interaction
+            document.addEventListener('click', () => {
+              video.play().catch(() => {});
+            }, { once: true });
+          });
+        }
+        // Handle video errors
+        video.addEventListener('error', (e) => {
+          console.error('Video error:', e);
+          console.error('Video src:', video.querySelector('source')?.src);
+        });
+      }
     })();
     </script>
   </body>

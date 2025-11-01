@@ -11,7 +11,7 @@ const CHARACTER_OUTLINE_THICKNESS = 0.05  // Adjust this value to change charact
 
 // PROXIMITY INTERACTION CONSTANTS
 const ENABLE_PROXIMITY_ICONS = true  // Set to false to disable proximity icons
-const PROXIMITY_THRESHOLD = 5  // Distance to trigger icon and walking zone (easily adjustable)
+const PROXIMITY_THRESHOLD = 1.5  // Distance to trigger icon and walking zone (easily adjustable)
 const ICON_SIZE = 0.8  // Icon sprite size
 const ICON_BOB_SPEED = 2  // Animation speed
 const ICON_BOB_AMPLITUDE = 0.15  // Vertical movement range
@@ -62,7 +62,7 @@ orbitControls.maxPolarAngle = Math.PI / 2 - 0.05
 orbitControls.update();
 
 // LIGHTS
-scene.add(new THREE.AmbientLight(0xffffff, 0.7))
+scene.add(new THREE.AmbientLight(0xffffff, 1.5)) // Strong ambient lighting
 
 const dirLight = new THREE.DirectionalLight(0xffffff, 1)
 dirLight.position.set(- 60, 100, - 10);
@@ -238,6 +238,10 @@ document.addEventListener('keyup', (event) => {
 
 // Array to store robot mixers for animation updates
 const robotMixers = [];
+// Array to store robot groups for interactability
+const robotGroups = [];
+// Array to store robot models for rotation updates (to face character)
+const robotModels = [];
 
 const clock = new THREE.Clock();
 // ANIMATE
@@ -259,6 +263,29 @@ function animate() {
     robotMixers.forEach(mixer => {
         mixer.update(mixerUpdateDelta);
     });
+    
+    // Make robots look at character (Y-axis rotation only)
+    if (characterControls && robotModels.length > 0) {
+        const characterPos = characterControls.model.position;
+        robotModels.forEach((robotModel, index) => {
+            // Get robot's world position (from parent group)
+            const robotGroup = robotGroups[index];
+            if (robotGroup) {
+                // Calculate direction from robot to character (horizontal only)
+                const robotWorldPos = new THREE.Vector3();
+                robotGroup.getWorldPosition(robotWorldPos);
+                
+                const direction = new THREE.Vector3();
+                direction.subVectors(characterPos, robotWorldPos);
+                direction.y = 0; // Only horizontal rotation, ignore vertical difference
+                direction.normalize();
+                
+                // Calculate Y-axis rotation angle to face character
+                const angle = Math.atan2(direction.x, direction.z);
+                robotModel.rotation.y = angle;
+            }
+        });
+    }
     
     // Update proximity icons
     if (ENABLE_PROXIMITY_ICONS && characterControls && proximityIcons.length > 0) {
@@ -503,9 +530,10 @@ if (ENABLE_OUTLINE_SHADER) {
     solidify(cube, 0.1);
 }
 
-// WAVING ROBOTS
-// Function to load a waving robot at a specific position and rotation
-function loadWavingRobot(x, y, z, rotationYDegrees) {
+// ROBOTS
+// Function to load a robot at a specific position and rotation
+// animationType: 'wave' or 'dance'
+function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave') {
     const gltfLoader = new GLTFLoader();
     gltfLoader.load('/models/Robot.glb', function(gltf) {
         const robotModel = gltf.scene;
@@ -514,7 +542,7 @@ function loadWavingRobot(x, y, z, rotationYDegrees) {
         // This prevents animations from overriding the rotation
         const robotGroup = new THREE.Group();
         robotGroup.position.set(x, y, z);
-        robotGroup.rotation.y = THREE.MathUtils.degToRad(rotationYDegrees);
+        // Don't set rotation on parent group - we'll rotate the model directly
         
         // Scale the robot model (not the group)
         robotModel.scale.set(0.2, 0.2, 0.2);
@@ -537,13 +565,42 @@ function loadWavingRobot(x, y, z, rotationYDegrees) {
             }
         });
         
-        // Add robot to the group, then group to scene
+        // Reset robot model position relative to group
+        robotModel.position.set(0, 0, 0);
+        
+        // Create a strong point light hovering above the robot
+        const pointLight = new THREE.PointLight(0xffffff, 5, 50); // Strong intensity: 5, wide range: 50
+        pointLight.position.set(0, 1.5, 0); // Hovering 1.5 units above robot (relative to group)
+        pointLight.castShadow = false; // Shadows disabled for better performance
+        
+        // Add robot and light to the group, then group to scene
         robotGroup.add(robotModel);
+        robotGroup.add(pointLight);
         scene.add(robotGroup);
+        
+        // Store robot group reference for interactability
+        robotGroups.push(robotGroup);
+        
+        // Store robot model reference for rotation updates (to face character)
+        robotModels.push(robotModel);
+        
+        // Mark robot as interactable
+        robotGroup.userData.interactable = true;
+        const animationLabel = animationType === 'dance' ? 'dancing' : 'waving';
+        robotGroup.userData.message = `Hello! I'm a ${animationLabel} robot. Nice to meet you!`;
+        
+        // Add robot to proximity icon system if texture is already loaded
+        if (proximityIconTexture && ENABLE_PROXIMITY_ICONS) {
+            if (!interactableObjects.includes(robotGroup)) {
+                interactableObjects.push(robotGroup);
+                const robotIcon = new ProximityIcon(scene, proximityIconTexture, robotGroup);
+                proximityIcons.push(robotIcon);
+            }
+        }
         
         console.log(`Robot loaded at (${x}, ${y}, ${z}) with rotation ${rotationYDegrees}°`);
         
-        // Setup animations
+        // Setup animations - mixer applied to robotModel, not robotGroup
         const gltfAnimations = gltf.animations;
         const mixer = new THREE.AnimationMixer(robotModel);
         robotMixers.push(mixer);
@@ -553,29 +610,42 @@ function loadWavingRobot(x, y, z, rotationYDegrees) {
             console.log('Robot animations available:', gltfAnimations.map(a => a.name));
         }
         
-        // Try to find and play a waving animation
-        let waveAnimation = gltfAnimations.find(a => 
-            a.name.toLowerCase().includes('wave') || 
-            a.name.toLowerCase().includes('waving')
-        );
+        // Find and play animation based on type
+        let selectedAnimation = null;
+        if (animationType === 'dance') {
+            // Try to find dance animation
+            selectedAnimation = gltfAnimations.find(a => 
+                a.name.toLowerCase().includes('dance') || 
+                a.name.toLowerCase().includes('dancing')
+            );
+        } else {
+            // Try to find waving animation
+            selectedAnimation = gltfAnimations.find(a => 
+                a.name.toLowerCase().includes('wave') || 
+                a.name.toLowerCase().includes('waving')
+            );
+        }
         
-        if (waveAnimation) {
-            const waveAction = mixer.clipAction(waveAnimation);
-            waveAction.play();
+        if (selectedAnimation) {
+            const action = mixer.clipAction(selectedAnimation);
+            action.play();
             if (robotMixers.length === 1) {
-                console.log(`Playing wave animation: ${waveAnimation.name}`);
+                console.log(`Playing ${animationType} animation: ${selectedAnimation.name}`);
             }
         } else {
-            // Fallback to idle animation if no wave animation found
+            // Fallback to idle animation if requested animation not found
             const idleAnimation = gltfAnimations.find(a => a.name === 'RobotArmature|Robot_Idle');
             if (idleAnimation) {
                 const idleAction = mixer.clipAction(idleAnimation);
                 idleAction.play();
                 if (robotMixers.length === 1) {
-                    console.log('Wave animation not found, playing idle animation');
+                    console.log(`${animationType} animation not found, playing idle animation`);
                 }
             }
         }
+        
+        // Rotation will be set dynamically in animate() loop to face character
+        // No fixed rotation needed
         
     }, undefined, function(error) {
         console.error('Error loading robot:', error);
@@ -586,32 +656,49 @@ function loadWavingRobot(x, y, z, rotationYDegrees) {
 const robotPositions = [
     { x: 16.4, z: 27.53, rotation: 25 },
     { x: 12.03, z: 23.34, rotation: 48.31 },
-    { x: 24.45, z: 40.95, rotation: 4.94 },
+    { x: 25.11, z: 38.84, rotation: 4.94 },
     { x: 29.23, z: 52.79, rotation: 13.96 },
     { x: 31.24, z: 57.33, rotation: -1.51 },
-    { x: 35.79, z: 70.31, rotation: -84.94 },
+    { x: 34.55, z: 69.22, rotation: -84.94 },
     { x: 21.51, z: 72.72, rotation: 24.48 },
     { x: 20.03, z: 77.02, rotation: 31.68 },
     { x: 5.94, z: 78.78, rotation: -32.5 },
     { x: 0.95, z: 73.66, rotation: 57.31 }
 ];
 
-robotPositions.forEach(pos => {
-    loadWavingRobot(pos.x, CHARACTER_Y_OFFSET, pos.z, pos.rotation);
+// Load robots - half wave, half dance
+robotPositions.forEach((pos, index) => {
+    // Alternate between wave and dance animation
+    // First half use wave, second half use dance
+    const animationType = index < robotPositions.length / 2 ? 'wave' : 'dance';
+    loadRobot(pos.x, CHARACTER_Y_OFFSET, pos.z, pos.rotation, animationType);
 });
 
 // PROXIMITY ICON SYSTEM
 const interactableObjects = [];
 const proximityIcons = [];
+let proximityIconTexture = null; // Store texture when loaded
 
 // Load icon texture and setup proximity icons
 if (ENABLE_PROXIMITY_ICONS) {
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load('/EtoInteract.png', (texture) => {
+        // Store texture for robots that load later
+        proximityIconTexture = texture;
+        
         // Add cube as interactable
         interactableObjects.push(cube);
         const cubeIcon = new ProximityIcon(scene, texture, cube);
         proximityIcons.push(cubeIcon);
+        
+        // Add all robots that are already loaded as interactables
+        robotGroups.forEach((robotGroup) => {
+            if (!interactableObjects.includes(robotGroup)) {
+                interactableObjects.push(robotGroup);
+                const robotIcon = new ProximityIcon(scene, texture, robotGroup);
+                proximityIcons.push(robotIcon);
+            }
+        });
         
         console.log('Proximity icon system initialized');
     }, undefined, (error) => {
