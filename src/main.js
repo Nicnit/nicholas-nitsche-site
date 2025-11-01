@@ -12,10 +12,11 @@ const CHARACTER_OUTLINE_THICKNESS = 0.05  // Adjust this value to change charact
 // PROXIMITY INTERACTION CONSTANTS
 const ENABLE_PROXIMITY_ICONS = true  // Set to false to disable proximity icons
 const PROXIMITY_THRESHOLD = 1.5  // Distance to trigger icon and walking zone (easily adjustable)
+const ROTATION_SPEED = 3.0  // Radians per second for smooth rotation interpolation
 const ICON_SIZE = 0.8  // Icon sprite size
 const ICON_BOB_SPEED = 2  // Animation speed
 const ICON_BOB_AMPLITUDE = 0.15  // Vertical movement range
-const ICON_HEIGHT_OFFSET = 2.5  // Height above object
+const ICON_HEIGHT_OFFSET = 1.5  // Height above object (lowered by 1 unit)
 
 // JUMP CONSTANTS
 const ENABLE_JUMPING = true  // Set to false to disable jumping
@@ -32,7 +33,7 @@ const CHARACTER_Y_OFFSET = 0.3  // Raise all character models by this amount
 
 // SCENE
 const scene = new THREE.Scene()
-scene.background = new THREE.Color(0xa8def0)
+scene.background = new THREE.Color(0x000000)
 
 // Track if character is near interactable (for jump prevention)
 let isCharacterNearInteractable = false
@@ -42,9 +43,7 @@ const environmentCollisionMeshes = []
 
 // CAMERA
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.y = 4;
-camera.position.z = 3;
-camera.position.x = 0;
+// Initial camera position - will be set after character loads to position behind character
 
 // RENDERER
 const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg') });
@@ -55,7 +54,7 @@ renderer.shadowMap.enabled = true
 // CONTROLS
 const orbitControls = new OrbitControls(camera, renderer.domElement);
 orbitControls.enableDamping = true
-orbitControls.minDistance = 3
+orbitControls.minDistance = 2  // Closer minimum zoom
 orbitControls.maxDistance = 12
 orbitControls.enablePan = false
 orbitControls.maxPolarAngle = Math.PI / 2 - 0.05
@@ -148,6 +147,21 @@ class ProximityIcon {
 // FLOOR
 generateFloor()
 
+// INVISIBLE WALL - 3 units behind character start position
+// Character starts at (10, CHARACTER_Y_OFFSET, 15), facing 90 degrees (+X direction)
+// Behind the character is -X direction, so wall at x = 7
+const wallGeometry = new THREE.PlaneGeometry(50, 20); // Large wall (width, height)
+const wallMaterial = new THREE.MeshStandardMaterial({ 
+    visible: false // Make it invisible
+});
+const invisibleWall = new THREE.Mesh(wallGeometry, wallMaterial);
+invisibleWall.position.set(7, 10, 15); // 3 units behind character, centered at y=10, z=15
+invisibleWall.rotation.y = Math.PI / 2; // Rotate to face the character (perpendicular to X axis)
+scene.add(invisibleWall);
+
+// Add wall to collision meshes array for collision detection
+environmentCollisionMeshes.push(invisibleWall);
+
 // LOAD ENVIRONMENT MODELS
 loadEnvironmentModels()
 
@@ -159,8 +173,11 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
     // Scale down the character model (adjust the scale factor as needed)
     model.scale.set(CHARACTER_SCALE, CHARACTER_SCALE, CHARACTER_SCALE);
     
-    // Apply Y offset to raise the character
-    model.position.y = CHARACTER_Y_OFFSET;
+    // Set starting position (X, Y, Z)
+    model.position.set(10, CHARACTER_Y_OFFSET, 15);
+    
+    // Set default starting rotation (90 degrees on Y axis)
+    model.rotation.y = THREE.MathUtils.degToRad(90);
     
     model.traverse(function (object) {
         if (object.isMesh || object.isSkinnedMesh) {
@@ -183,6 +200,31 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
     })
 
     characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE, JUMP_HEIGHT, JUMP_DURATION, MODEL_JUMP_FREEZE_FRAME, environmentCollisionMeshes)
+    
+    // Position camera behind character, looking forward
+    // Character is at (10, 0.3, 15) facing 90 degrees (positive X direction)
+    // Behind character is in negative X direction, looking forward (positive X)
+    const characterStartX = 10;
+    const characterStartY = CHARACTER_Y_OFFSET;
+    const characterStartZ = 15;
+    const cameraDistance = 2.5; // Distance behind character
+    const cameraHeight = 1.5; // Height offset above character
+    
+    // Calculate position behind character based on rotation (90 degrees = facing +X)
+    // Behind means opposite of facing direction
+    const rotationRadians = THREE.MathUtils.degToRad(90);
+    const behindOffsetX = -Math.sin(rotationRadians) * cameraDistance;
+    const behindOffsetZ = -Math.cos(rotationRadians) * cameraDistance;
+    
+    camera.position.set(
+        characterStartX + behindOffsetX,
+        characterStartY + cameraHeight,
+        characterStartZ + behindOffsetZ
+    );
+    
+    // Set initial camera target to look forward (in direction character is facing)
+    orbitControls.target.set(characterStartX + 5, characterStartY + 1, characterStartZ);
+    orbitControls.update();
 });
 
 
@@ -190,7 +232,7 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
 const keysPressed = {  }
 const keyDisplayQueue = new KeyDisplay();
 
-// Debug display for character controls
+// Debug display for character controls (hidden for production)
 const debugDiv = document.createElement('div');
 debugDiv.style.position = 'absolute';
 debugDiv.style.top = '10px';
@@ -201,6 +243,7 @@ debugDiv.style.padding = '10px';
 debugDiv.style.fontFamily = 'monospace';
 debugDiv.style.fontSize = '12px';
 debugDiv.style.zIndex = '1000';
+debugDiv.style.display = 'none'; // Hidden for production
 debugDiv.innerHTML = 'Character Controls Debug<br>Waiting for model to load...';
 document.body.appendChild(debugDiv);
 document.addEventListener('keydown', (event) => {
@@ -242,6 +285,8 @@ const robotMixers = [];
 const robotGroups = [];
 // Array to store robot models for rotation updates (to face character)
 const robotModels = [];
+// Array to store robot animation actions (original and idle)
+const robotAnimationActions = []; // Each entry: { original: action, idle: action, current: 'original'|'idle' }
 
 const clock = new THREE.Clock();
 // ANIMATE
@@ -253,10 +298,13 @@ function animate() {
         isCharacterNearInteractable = nearInteractable; // Store for jump prevention
         characterControls.update(mixerUpdateDelta, keysPressed, nearInteractable);
         
-        // Update debug display with character position and rotation
+        // Update debug display with character position and rotation (hidden for production)
+        // Uncomment below to show debug info
+        /*
         const pos = characterControls.model.position;
         const rotationY = THREE.MathUtils.radToDeg(characterControls.model.rotation.y);
         debugDiv.innerHTML = `Character Position:<br>X: ${pos.x.toFixed(2)}<br>Y: ${pos.y.toFixed(2)}<br>Z: ${pos.z.toFixed(2)}<br>Rotation Y: ${rotationY.toFixed(2)}°`;
+        */
     }
     
     // Update robot animations
@@ -264,25 +312,104 @@ function animate() {
         mixer.update(mixerUpdateDelta);
     });
     
-    // Make robots look at character (Y-axis rotation only)
+    // Make robots look at character with smooth interpolation (Y-axis rotation only)
     if (characterControls && robotModels.length > 0) {
         const characterPos = characterControls.model.position;
         robotModels.forEach((robotModel, index) => {
+            // Skip robots 6 and 11 (always static)
+            if (robotModel.userData.lookAtPlayer === false) {
+                return;
+            }
+            
             // Get robot's world position (from parent group)
             const robotGroup = robotGroups[index];
             if (robotGroup) {
-                // Calculate direction from robot to character (horizontal only)
                 const robotWorldPos = new THREE.Vector3();
                 robotGroup.getWorldPosition(robotWorldPos);
                 
-                const direction = new THREE.Vector3();
-                direction.subVectors(characterPos, robotWorldPos);
-                direction.y = 0; // Only horizontal rotation, ignore vertical difference
-                direction.normalize();
+                // Calculate distance to player
+                const distance = characterPos.distanceTo(robotWorldPos);
                 
-                // Calculate Y-axis rotation angle to face character
-                const angle = Math.atan2(direction.x, direction.z);
-                robotModel.rotation.y = angle;
+                // Determine target rotation based on proximity
+                let targetAngle;
+                if (distance <= PROXIMITY_THRESHOLD) {
+                    // Within interact distance - look at player
+                    const direction = new THREE.Vector3();
+                    direction.subVectors(characterPos, robotWorldPos);
+                    direction.y = 0; // Only horizontal rotation, ignore vertical difference
+                    direction.normalize();
+                    targetAngle = Math.atan2(direction.x, direction.z);
+                } else {
+                    // Outside interact distance - use static rotation
+                    targetAngle = robotModel.userData.staticRotation;
+                }
+                
+                // Smooth interpolation with angle wrapping
+                const currentAngle = robotModel.rotation.y;
+                // Normalize angles to [-PI, PI] range
+                let normalizedCurrent = ((currentAngle % (2 * Math.PI)) + (2 * Math.PI)) % (2 * Math.PI);
+                if (normalizedCurrent > Math.PI) {
+                    normalizedCurrent -= 2 * Math.PI;
+                }
+                let normalizedTarget = ((targetAngle % (2 * Math.PI)) + (2 * Math.PI)) % (2 * Math.PI);
+                if (normalizedTarget > Math.PI) {
+                    normalizedTarget -= 2 * Math.PI;
+                }
+                
+                // Find shortest path (handle wrapping)
+                let angleDiff = normalizedTarget - normalizedCurrent;
+                if (angleDiff > Math.PI) {
+                    angleDiff -= 2 * Math.PI;
+                } else if (angleDiff < -Math.PI) {
+                    angleDiff += 2 * Math.PI;
+                }
+                
+                // Interpolate smoothly
+                const rotationDelta = ROTATION_SPEED * mixerUpdateDelta;
+                if (Math.abs(angleDiff) < rotationDelta) {
+                    // Close enough, snap to target
+                    robotModel.rotation.y = normalizedTarget;
+                } else {
+                    // Interpolate towards target
+                    robotModel.rotation.y = currentAngle + (angleDiff > 0 ? rotationDelta : -rotationDelta);
+                }
+            }
+        });
+    }
+    
+    // Update robot animations based on player proximity (for robots 1-5, 7-10)
+    if (characterControls && robotAnimationActions.length > 0) {
+        const characterPos = characterControls.model.position;
+        robotAnimationActions.forEach((animActions, index) => {
+            // Skip robots 6 and 11 (they don't switch animations)
+            if (animActions.idle === null || robotModels[index].userData.lookAtPlayer === false) {
+                return;
+            }
+            
+            const robotGroup = robotGroups[index];
+            if (robotGroup) {
+                const robotWorldPos = new THREE.Vector3();
+                robotGroup.getWorldPosition(robotWorldPos);
+                
+                // Calculate distance to player
+                const distance = characterPos.distanceTo(robotWorldPos);
+                
+                // Switch to idle if within interact distance, otherwise use original
+                if (distance <= PROXIMITY_THRESHOLD) {
+                    // Switch to idle animation
+                    if (animActions.current !== 'idle' && animActions.idle) {
+                        animActions.original.fadeOut(0.2);
+                        animActions.idle.reset().fadeIn(0.2).play();
+                        animActions.current = 'idle';
+                    }
+                } else {
+                    // Switch back to original animation
+                    if (animActions.current !== 'original' && animActions.original) {
+                        animActions.idle.fadeOut(0.2);
+                        animActions.original.reset().fadeIn(0.2).play();
+                        animActions.current = 'original';
+                    }
+                }
             }
         });
     }
@@ -341,7 +468,7 @@ function generateFloor() {
     wrapAndRepeatTexture(material.displacementMap)
     wrapAndRepeatTexture(material.aoMap)
 
-    const solidMaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+    const solidMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
     const floor = new THREE.Mesh(geometry, solidMaterial)
     floor.receiveShadow = true
     floor.position.y = -0.25 // Position so the top is at y=0
@@ -396,7 +523,7 @@ function loadEnvironmentModels() {
             // Enable shadows and store meshes for collision
             chunkModel.traverse((child) => {
                 if (child.isMesh) {
-                    child.castShadow = true;
+                    child.castShadow = false; // Disabled for performance
                     child.receiveShadow = true;
                     
                     // Add to collision meshes array
@@ -510,30 +637,13 @@ const addModel = (mesh) => {
 
 }
 
-// SIMPLE CUBE (yt1 shader)
-const cubeGeometry = new THREE.BoxGeometry(2, 2, 2);
-const cubeMaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
-const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
-cube.position.set(5, 1, 0); // Position the cube to the right of the character
-cube.castShadow = true;
-cube.receiveShadow = true;
-
-// Tag cube as interactable with custom message
-cube.userData.interactable = true;
-cube.userData.message = "This is a mysterious green cube. What could it be for?";
-
-scene.add(cube);
-
-// Ensure cube has proper normals and solidify it
-cube.geometry.computeVertexNormals();
-if (ENABLE_OUTLINE_SHADER) {
-    solidify(cube, 0.1);
-}
-
 // ROBOTS
 // Function to load a robot at a specific position and rotation
-// animationType: 'wave' or 'dance'
-function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave') {
+// animationType: 'wave', 'dance', 'punch', 'idle', 'thumbsup', or 'no'
+// lightIntensity: optional, defaults to 5 (set to 0 or false to disable light)
+// lookAtPlayer: optional, defaults to true
+// message: optional custom message, otherwise auto-generated
+function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave', lightIntensity = 5, lookAtPlayer = true, message = null) {
     const gltfLoader = new GLTFLoader();
     gltfLoader.load('/models/Robot.glb', function(gltf) {
         const robotModel = gltf.scene;
@@ -568,26 +678,80 @@ function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave') {
         // Reset robot model position relative to group
         robotModel.position.set(0, 0, 0);
         
-        // Create a strong point light hovering above the robot
-        const pointLight = new THREE.PointLight(0xffffff, 5, 50); // Strong intensity: 5, wide range: 50
-        pointLight.position.set(0, 1.5, 0); // Hovering 1.5 units above robot (relative to group)
-        pointLight.castShadow = false; // Shadows disabled for better performance
-        
-        // Add robot and light to the group, then group to scene
+        // Add robot to the group
         robotGroup.add(robotModel);
-        robotGroup.add(pointLight);
+        
+        // Create a point light hovering above the robot (if enabled)
+        if (lightIntensity && lightIntensity > 0) {
+            const pointLight = new THREE.PointLight(0xffffff, lightIntensity, 50); // Intensity can be customized
+            pointLight.position.set(0, 1.5, 0); // Hovering 1.5 units above robot (relative to group)
+            pointLight.castShadow = false; // Shadows disabled for better performance
+            robotGroup.add(pointLight);
+        }
+        
         scene.add(robotGroup);
         
         // Store robot group reference for interactability
         robotGroups.push(robotGroup);
         
+        // Temporary numerical identifier for development purposes (hidden for production)
+        // Uncomment below to show debug numbers
+        /*
+        const robotIndex = robotGroups.length - 1; // Get index after pushing (0-based)
+        
+        // Create canvas texture with number
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const context = canvas.getContext('2d');
+        context.fillStyle = 'rgba(255, 255, 0, 0.9)'; // Yellow background
+        context.fillRect(0, 0, 128, 128);
+        context.fillStyle = 'black';
+        context.font = 'bold 80px Arial';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText((robotIndex + 1).toString(), 64, 64); // Display 1-based index
+        
+        const texture = new THREE.CanvasTexture(canvas);
+        const spriteMaterial = new THREE.SpriteMaterial({ 
+            map: texture,
+            transparent: true,
+            opacity: 0.9
+        });
+        const identifier = new THREE.Sprite(spriteMaterial);
+        identifier.scale.set(1, 1, 1); // Adjust size as needed
+        identifier.position.set(0, 2, 0); // Above robot, below light
+        robotGroup.add(identifier);
+        */
+        
         // Store robot model reference for rotation updates (to face character)
         robotModels.push(robotModel);
         
+        // Store flag indicating if this robot should look at player
+        robotModel.userData.lookAtPlayer = lookAtPlayer;
+        
+        // Store static rotation in radians for interpolation
+        const staticRotationRadians = THREE.MathUtils.degToRad(rotationYDegrees);
+        robotModel.userData.staticRotation = staticRotationRadians;
+        
+        // Set initial rotation for robots that don't look at player
+        if (!lookAtPlayer) {
+            robotModel.rotation.y = staticRotationRadians;
+        }
+        
         // Mark robot as interactable
         robotGroup.userData.interactable = true;
-        const animationLabel = animationType === 'dance' ? 'dancing' : 'waving';
-        robotGroup.userData.message = `Hello! I'm a ${animationLabel} robot. Nice to meet you!`;
+        // Use custom message if provided, otherwise generate default
+        if (message !== null) {
+            robotGroup.userData.message = message;
+        } else {
+            const animationLabel = animationType === 'dance' ? 'dancing' : 
+                                   animationType === 'punch' ? 'punching' : 
+                                   animationType === 'idle' ? 'idle' :
+                                   animationType === 'thumbsup' ? 'thumbs up' :
+                                   animationType === 'no' ? 'no' : 'waving';
+            robotGroup.userData.message = `Hello! I'm a ${animationLabel} robot. Nice to meet you!`;
+        }
         
         // Add robot to proximity icon system if texture is already loaded
         if (proximityIconTexture && ENABLE_PROXIMITY_ICONS) {
@@ -618,30 +782,75 @@ function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave') {
                 a.name.toLowerCase().includes('dance') || 
                 a.name.toLowerCase().includes('dancing')
             );
+        } else if (animationType === 'punch') {
+            // Try to find punch animation (exact match first, then partial)
+            selectedAnimation = gltfAnimations.find(a => 
+                a.name === 'RobotArmature|Robot_Punch' || 
+                a.name.toLowerCase().includes('punch')
+            );
+        } else if (animationType === 'idle') {
+            // Try to find idle animation (exact match first, then partial)
+            selectedAnimation = gltfAnimations.find(a => 
+                a.name === 'RobotArmature|Robot_Idle' || 
+                a.name.toLowerCase().includes('idle')
+            );
+        } else if (animationType === 'thumbsup') {
+            // Try to find thumbs up animation
+            selectedAnimation = gltfAnimations.find(a => 
+                a.name === 'RobotArmature|Robot_ThumbsUp' || 
+                a.name.toLowerCase().includes('thumbsup') ||
+                a.name.toLowerCase().includes('thumbs_up')
+            );
+        } else if (animationType === 'no') {
+            // Try to find no animation
+            selectedAnimation = gltfAnimations.find(a => 
+                a.name === 'RobotArmature|Robot_No' || 
+                a.name.toLowerCase().includes('no')
+            );
         } else {
-            // Try to find waving animation
+            // Try to find waving animation (default)
             selectedAnimation = gltfAnimations.find(a => 
                 a.name.toLowerCase().includes('wave') || 
                 a.name.toLowerCase().includes('waving')
             );
         }
         
+        // Find idle animation
+        const idleAnimation = gltfAnimations.find(a => a.name === 'RobotArmature|Robot_Idle');
+        
+        // Store animation actions (for robots 1-5, 7-10, we'll switch between original and idle)
+        let originalAction = null;
+        let idleAction = null;
+        
         if (selectedAnimation) {
-            const action = mixer.clipAction(selectedAnimation);
-            action.play();
+            originalAction = mixer.clipAction(selectedAnimation);
+            originalAction.play();
             if (robotMixers.length === 1) {
                 console.log(`Playing ${animationType} animation: ${selectedAnimation.name}`);
             }
+        }
+        
+        if (idleAnimation) {
+            idleAction = mixer.clipAction(idleAnimation);
+            // Don't play idle yet - we'll switch to it when player is in range
+            // For robots 6 and 11, idleAction might not be needed, but we'll store it anyway
+        }
+        
+        // Store animation actions for robots that can switch animations (exclude 6 and 11)
+        if (lookAtPlayer !== false) {
+            // Robots 1-5, 7-10: store both actions for switching
+            robotAnimationActions.push({
+                original: originalAction,
+                idle: idleAction,
+                current: 'original'
+            });
         } else {
-            // Fallback to idle animation if requested animation not found
-            const idleAnimation = gltfAnimations.find(a => a.name === 'RobotArmature|Robot_Idle');
-            if (idleAnimation) {
-                const idleAction = mixer.clipAction(idleAnimation);
-                idleAction.play();
-                if (robotMixers.length === 1) {
-                    console.log(`${animationType} animation not found, playing idle animation`);
-                }
-            }
+            // Robots 6 and 11: just store original (they don't switch)
+            robotAnimationActions.push({
+                original: originalAction,
+                idle: null,
+                current: 'original'
+            });
         }
         
         // Rotation will be set dynamically in animate() loop to face character
@@ -654,24 +863,71 @@ function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave') {
 
 // Load waving robots at specified positions
 const robotPositions = [
-    { x: 16.4, z: 27.53, rotation: 25 },
-    { x: 12.03, z: 23.34, rotation: 48.31 },
-    { x: 25.11, z: 38.84, rotation: 4.94 },
-    { x: 29.23, z: 52.79, rotation: 13.96 },
-    { x: 31.24, z: 57.33, rotation: -1.51 },
-    { x: 34.55, z: 69.22, rotation: -84.94 },
-    { x: 21.51, z: 72.72, rotation: 24.48 },
-    { x: 20.03, z: 77.02, rotation: 31.68 },
-    { x: 5.94, z: 78.78, rotation: -32.5 },
-    { x: 0.95, z: 73.66, rotation: 57.31 }
+    { // Robot 1: Room1 leftside
+        x: 16.4, z: 27.53, rotation: 156,
+        animationType: 'wave',
+        message: "Don't worry about these .pngs, they're just extras that haven't been placed on the actual site yet. They're meant to show Nick's team's progress. He joined the project at its birth, and eventually became the environment design team lead through initiative and leadership! We're still working out how to hype all this stuff up without sounding like a braggart..."
+    },
+    { // Robot 2: Room1 rightside
+        x: 12.03, z: 23.34, rotation: 45,
+        animationType: 'thumbsup',
+        message: "It's always nice to see something reach its final product stage."
+    },
+    { // Robot 3: dead end 2
+        x: 10.5, z: 10, rotation: 70, lightIntensity: 2.5,
+        animationType: 'no',
+        message: "Ow... felt like an earthquake... ah, a new helper! Maybe you'll actually stick around, the last one just disappeared when things got fixed..."
+    },
+    { // Robot 4: room2 rightside
+        x: 29.23, z: 52.79, rotation: 159,
+        animationType: 'idle',
+        message: "VGDev at Georgia Tech has been a big part of this guy's game development journey. Working with and onboarding onto teams has really helped him learn useful things!"
+    },
+    { // Robot 5: Room2 leftside
+        x: 31.24, z: 57.33, rotation: 194,
+        animationType: 'dance',
+        message: "This guy worked on all sorts of parts of teams, including modeling, designing, and programming! Though I personally wish he did animation. Our free asset pack only came with so many animations..."
+    },
+    { // Robot 6: dead end 3
+        x: 34.55, z: 69.22, rotation: 267, lookAtPlayer: false,
+        animationType: 'dance',
+        message: "Ha! No one's got moves like this tin can- AH! SHshsh... don't tell the others i'm here! Otherwise they'd want to dance too, and then no one would maintain the website!"
+    },
+    { // Robot 7: Room3 rightside
+        x: 21.51, z: 72.72, rotation: 72,
+        animationType: 'idle',
+        message: "Nick worked on personal projects as well. Here, he did scripting, narrative and dialogue, and quest design. We've been looking for somewhere to put his quest sequences, but there just isn't a neat way of doing it..."
+    },
+    { // Robot 8: room3 leftside
+        x: 20.03, z: 77.02, rotation: 135,
+        animationType: 'dance',
+        message: "We're supposed to put this game jam work up there too. People love pictures of code!"
+    },
+    { // Robot 9: Room 4 leftside
+        x: 5.94, z: 78.78, rotation: 189,
+        animationType: 'idle',
+        message: "This guy really enjoyed playing with cardboard, but so do a lot of other people... a classic case of mass mania!"
+    },
+    { // Robot 10: Endguy
+        x: 0.95, z: 73.66, rotation: 98,
+        animationType: 'wave',
+        message: "AHA! It should work now... but... I'd rather not be the one to test it... HEY! You! Come here and push this button for me. I'm the only one who does anything around here, these guys couldn't afford for me to get blown to bits by some bad code. Not to imply that would happen of course..."
+    },
+    { // Robot 11: punchingrobot
+        x: 26.29, z: 41.18, rotation: 0, lookAtPlayer: false, lightIntensity: 0,
+        animationType: 'punch',
+        message: "Another break in the site! Surely this is my chance to break out!"
+    }
 ];
 
-// Load robots - half wave, half dance
+// Load robots with custom configurations
 robotPositions.forEach((pos, index) => {
-    // Alternate between wave and dance animation
-    // First half use wave, second half use dance
-    const animationType = index < robotPositions.length / 2 ? 'wave' : 'dance';
-    loadRobot(pos.x, CHARACTER_Y_OFFSET, pos.z, pos.rotation, animationType);
+    // Use specified animationType or default based on index
+    const animationType = pos.animationType || (index < robotPositions.length / 2 ? 'wave' : 'dance');
+    const lightIntensity = pos.lightIntensity !== undefined ? pos.lightIntensity : 5;
+    const lookAtPlayer = pos.lookAtPlayer !== undefined ? pos.lookAtPlayer : true;
+    const message = pos.message !== undefined ? pos.message : null;
+    loadRobot(pos.x, CHARACTER_Y_OFFSET, pos.z, pos.rotation, animationType, lightIntensity, lookAtPlayer, message);
 });
 
 // PROXIMITY ICON SYSTEM
@@ -685,11 +941,6 @@ if (ENABLE_PROXIMITY_ICONS) {
     textureLoader.load('/EtoInteract.png', (texture) => {
         // Store texture for robots that load later
         proximityIconTexture = texture;
-        
-        // Add cube as interactable
-        interactableObjects.push(cube);
-        const cubeIcon = new ProximityIcon(scene, texture, cube);
-        proximityIcons.push(cubeIcon);
         
         // Add all robots that are already loaded as interactables
         robotGroups.forEach((robotGroup) => {
@@ -715,9 +966,32 @@ function showInteractionMessage(object) {
     const message = object.userData.message || "No message set for this object.";
     const messageText = document.getElementById('message-text');
     const messageDiv = document.getElementById('interaction-message');
+    const messageContent = messageDiv ? messageDiv.querySelector('.message-content') : null;
     
     if (messageText && messageDiv) {
         messageText.textContent = message;
+        
+        // Check if this is Robot 10 (index 9 in robotGroups array)
+        const robotIndex = robotGroups.indexOf(object);
+        const isRobot10 = robotIndex === 9; // Robot 10 is at index 9
+        
+        // Remove any existing back button
+        const existingButton = messageContent ? messageContent.querySelector('.back-to-site-button') : null;
+        if (existingButton) {
+            existingButton.remove();
+        }
+        
+        // Add back button for Robot 10
+        if (isRobot10 && messageContent) {
+            const backButton = document.createElement('button');
+            backButton.className = 'back-to-site-button';
+            backButton.textContent = 'Button';
+            backButton.onclick = () => {
+                window.location.href = '/index.html';
+            };
+            messageContent.appendChild(backButton);
+        }
+        
         messageDiv.classList.remove('hidden');
         messageDiv.classList.add('visible');
         messageVisible = true;
@@ -728,6 +1002,15 @@ function showInteractionMessage(object) {
 function hideInteractionMessage() {
     const messageDiv = document.getElementById('interaction-message');
     if (messageDiv) {
+        // Remove any back button before hiding
+        const messageContent = messageDiv.querySelector('.message-content');
+        if (messageContent) {
+            const existingButton = messageContent.querySelector('.back-to-site-button');
+            if (existingButton) {
+                existingButton.remove();
+            }
+        }
+        
         messageDiv.classList.remove('visible');
         messageDiv.classList.add('hidden');
         messageVisible = false;
