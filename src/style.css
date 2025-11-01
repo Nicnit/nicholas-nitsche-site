@@ -86,3 +86,39 @@ canvas {
   transform: translateY(0);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
+
+/* Welcome Message Styling (reuses interaction message styles) */
+#welcome-message {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 1001;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease-out;
+}
+
+#welcome-message.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#welcome-message.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#welcome-text {
+  color: #ffffff;
+  font-family: 'Arial', sans-serif;
+  font-size: 20px;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}

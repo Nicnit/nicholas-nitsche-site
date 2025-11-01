@@ -225,6 +225,9 @@ new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
     // Set initial camera target to look forward (in direction character is facing)
     orbitControls.target.set(characterStartX + 5, characterStartY + 1, characterStartZ);
     orbitControls.update();
+    
+    // Show welcome message when character loads
+    showWelcomeMessage();
 });
 
 
@@ -249,8 +252,12 @@ document.body.appendChild(debugDiv);
 document.addEventListener('keydown', (event) => {
     keyDisplayQueue.down(event.key)
     
-    // Handle E key for interaction (toggle open/close)
+    // Handle E key for interaction (toggle open/close) or welcome message
     if (event.key.toLowerCase() === 'e') {
+        if (welcomeMessageVisible) {
+            hideWelcomeMessage();
+            return;
+        }
         if (messageVisible) {
             hideInteractionMessage();
         } else if (currentInteractableObject) {
@@ -259,9 +266,13 @@ document.addEventListener('keydown', (event) => {
         return;
     }
     
-    // Handle ESC key to close message
+    // Handle ESC key to close messages
     if (event.key === 'Escape') {
-        hideInteractionMessage();
+        if (welcomeMessageVisible) {
+            hideWelcomeMessage();
+        } else {
+            hideInteractionMessage();
+        }
         return;
     }
     
@@ -960,6 +971,7 @@ if (ENABLE_PROXIMITY_ICONS) {
 // INTERACTION MESSAGE SYSTEM
 let currentInteractableObject = null;
 let messageVisible = false;
+let welcomeMessageVisible = false;
 
 // Show interaction message
 function showInteractionMessage(object) {
@@ -1039,4 +1051,25 @@ function isNearInteractable(characterPos) {
         }
     }
     return false;
+}
+
+// WELCOME MESSAGE SYSTEM
+// Show welcome message
+function showWelcomeMessage() {
+    const welcomeDiv = document.getElementById('welcome-message');
+    if (welcomeDiv) {
+        welcomeDiv.classList.remove('hidden');
+        welcomeDiv.classList.add('visible');
+        welcomeMessageVisible = true;
+    }
+}
+
+// Hide welcome message
+function hideWelcomeMessage() {
+    const welcomeDiv = document.getElementById('welcome-message');
+    if (welcomeDiv) {
+        welcomeDiv.classList.remove('visible');
+        welcomeDiv.classList.add('hidden');
+        welcomeMessageVisible = false;
+    }
 }
