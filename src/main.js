@@ -167,7 +167,9 @@ loadEnvironmentModels()
 
 // MODEL WITH ANIMATIONS
 var characterControls
-new GLTFLoader().load(`/models/${CHARACTER_MODEL_FILE}`, function (gltf) {
+const characterPath = `${import.meta.env.BASE_URL}models/${CHARACTER_MODEL_FILE}`;
+console.log(`Loading character from: ${characterPath}`);
+new GLTFLoader().load(characterPath, function (gltf) {
     const model = gltf.scene;
     
     // Scale down the character model (adjust the scale factor as needed)
@@ -457,11 +459,11 @@ window.addEventListener('resize', onWindowResize);
 function generateFloor() {
     // TEXTURES
     const textureLoader = new THREE.TextureLoader();
-    const placeholder = textureLoader.load("/textures/placeholder/placeholder.png");
-    const sandBaseColor = textureLoader.load("/textures/sand/Sand 002_COLOR.jpg");
-    const sandNormalMap = textureLoader.load("/textures/sand/Sand 002_NRM.jpg");
-    const sandHeightMap = textureLoader.load("/textures/sand/Sand 002_DISP.jpg");
-    const sandAmbientOcclusion = textureLoader.load("/textures/sand/Sand 002_OCC.jpg");
+    const placeholder = textureLoader.load(`${import.meta.env.BASE_URL}textures/placeholder/placeholder.png`);
+    const sandBaseColor = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_COLOR.jpg`);
+    const sandNormalMap = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_NRM.jpg`);
+    const sandHeightMap = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_DISP.jpg`);
+    const sandAmbientOcclusion = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_OCC.jpg`);
 
     const WIDTH = 80
     const LENGTH = 80
@@ -522,7 +524,9 @@ function loadEnvironmentModels() {
     
     // Load each chunk file
     chunkFiles.forEach((chunkFile) => {
-        gltfLoader.load(`/Environment/Chunks/${chunkFile}`, function(gltf) {
+        const chunkPath = `${import.meta.env.BASE_URL}Environment/Chunks/${chunkFile}`;
+        console.log(`Loading chunk from: ${chunkPath}`);
+        gltfLoader.load(chunkPath, function(gltf) {
             console.log(`${chunkFile} loaded`);
             const chunkModel = gltf.scene;
             
@@ -656,7 +660,9 @@ const addModel = (mesh) => {
 // message: optional custom message, otherwise auto-generated
 function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave', lightIntensity = 5, lookAtPlayer = true, message = null) {
     const gltfLoader = new GLTFLoader();
-    gltfLoader.load('/models/Robot.glb', function(gltf) {
+    const robotPath = `${import.meta.env.BASE_URL}models/Robot.glb`;
+    console.log(`Loading robot from: ${robotPath}`);
+    gltfLoader.load(robotPath, function(gltf) {
         const robotModel = gltf.scene;
         
         // Create a parent group to hold the robot
@@ -949,7 +955,7 @@ let proximityIconTexture = null; // Store texture when loaded
 // Load icon texture and setup proximity icons
 if (ENABLE_PROXIMITY_ICONS) {
     const textureLoader = new THREE.TextureLoader();
-    textureLoader.load('/EtoInteract.png', (texture) => {
+    textureLoader.load(`${import.meta.env.BASE_URL}EtoInteract.png`, (texture) => {
         // Store texture for robots that load later
         proximityIconTexture = texture;
         
@@ -999,7 +1005,7 @@ function showInteractionMessage(object) {
             backButton.className = 'back-to-site-button';
             backButton.textContent = 'Button';
             backButton.onclick = () => {
-                window.location.href = '/index.html';
+                window.location.href = `${import.meta.env.BASE_URL}index.html`;
             };
             messageContent.appendChild(backButton);
         }
