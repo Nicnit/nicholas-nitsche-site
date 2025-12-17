@@ -254,17 +254,24 @@ new GLTFLoader().load(
 const keysPressed = {  }
 const keyDisplayQueue = new KeyDisplay();
 
+// Use capture phase (true) to intercept keys before browser extensions can grab them
 document.addEventListener('keydown', (event) => {
-    // Prevent browser default actions for game controls (fixes Firefox quick find issue)
+    const key = event.key.toLowerCase();
+    
+    // Prevent browser/extension default actions for game controls
     const gameKeys = ['w', 'a', 's', 'd', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
-    if (gameKeys.includes(event.key.toLowerCase())) {
+    if (gameKeys.includes(key)) {
         event.preventDefault();
+        event.stopPropagation();
     }
+    
+    // Track key presses FIRST (before any early returns)
+    keysPressed[key] = true;
     
     keyDisplayQueue.down(event.key)
     
     // Handle E key for interaction (toggle open/close) or welcome message
-    if (event.key.toLowerCase() === 'e') {
+    if (key === 'e') {
         if (welcomeMessageVisible) {
             hideWelcomeMessage();
             return;
@@ -288,18 +295,21 @@ document.addEventListener('keydown', (event) => {
     }
     
     // Handle Spacebar for jumping (disabled when near interactables)
-    if (event.key === ' ' && ENABLE_JUMPING && characterControls && !isCharacterNearInteractable) {
+    if (key === ' ' && ENABLE_JUMPING && characterControls && !isCharacterNearInteractable) {
         characterControls.startJump();
         return;
     }
-    
-    // Track key presses
-    keysPressed[event.key.toLowerCase()] = true
-}, false);
+}, true);  // true = capture phase, intercepts before extensions
 document.addEventListener('keyup', (event) => {
+    const key = event.key.toLowerCase();
+    const gameKeys = ['w', 'a', 's', 'd', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
+    if (gameKeys.includes(key)) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
     keyDisplayQueue.up(event.key);
-    keysPressed[event.key.toLowerCase()] = false
-}, false);
+    keysPressed[key] = false;
+}, true);  // true = capture phase
 
 // Array to store robot mixers for animation updates
 const robotMixers = [];
