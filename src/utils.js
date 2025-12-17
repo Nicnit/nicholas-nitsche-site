@@ -106,14 +106,12 @@ export const ANIMATIONS = getAnimationsForModel(CHARACTER_MODEL_FILE);
 // Usage: addModelAnimations('MyModel.glb', { IDLE: 'MyIdle', WALK: 'MyWalk', RUN: 'MyRun' })
 export function addModelAnimations(modelFile, animations) {
     ANIMATION_MAPPINGS[modelFile] = animations;
-    console.log(`Added animation mapping for ${modelFile}:`, animations);
 }
 
 // Helper function to add a new model's orientation mapping
 // Usage: addModelOrientation('MyModel.glb', true) // true = faces -Z, false = faces +Z
 export function addModelOrientation(modelFile, facesNegativeZ) {
     MODEL_ORIENTATION_MAPPINGS[modelFile] = facesNegativeZ;
-    console.log(`Added orientation mapping for ${modelFile}: faces ${facesNegativeZ ? '-Z' : '+Z'} direction`);
 }
 
 // KeyDisplay - Debug UI for showing key states (hidden by default)
