@@ -6,11 +6,11 @@
   <title>Nicholas Nitsche</title>
     <style>
     :root {
-      --brand-1: #667eea;
-      --brand-2: #764ba2;
-      --text: #333;
-      --muted-text: #555;
-      --light: #f8f9fa;
+      --brand-1: #2c5282;
+      --brand-2: #4a90b8;
+      --text: #1a365d;
+      --muted-text: #4a5568;
+      --light: #edf2f7;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -55,8 +55,8 @@
     .education-item li:before, .experience-content li:before { content: "•"; position: absolute; left: 0; color: var(--brand-1); font-weight: bold; }
 
     /* Experience */
-    .experience-item { display: grid; grid-template-columns: 200px 1fr; gap: 25px; margin-bottom: 40px; padding: 25px; background: var(--light); border-radius: 10px; transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
-    .experience-item:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    .experience-item { display: grid; grid-template-columns: 200px 1fr; gap: 25px; margin-bottom: 40px; padding: 25px; background: var(--light); border-radius: 10px; transition: border-color 0.3s; position: relative; overflow: hidden; border: 2px solid transparent; }
+    .experience-item:hover { border-color: var(--brand-1); }
 
     /* Unify previous has-reveal / split-background variants into one */
     .experience-item.reveal-enabled { cursor: default; }
@@ -67,9 +67,9 @@
     .experience-item.reveal-enabled .company { position: relative; z-index: 10; }
     .experience-item.reveal-enabled .experience-content p,
     .experience-item.reveal-enabled .experience-content ul { position: relative; z-index: 3; }
-    .experience-item.reveal-enabled .company a { background: #fff; color: var(--muted-text) !important; padding: 3px 6px; border-radius: 4px; box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3); display: inline-block; font-weight: 600; }
+    .experience-item.reveal-enabled .company a { background: #fff; color: var(--muted-text) !important; padding: 3px 6px; border-radius: 4px; box-shadow: 0 3px 10px rgba(44, 82, 130, 0.25); display: inline-block; font-weight: 600; }
 
-    .experience-image { width: 200px; height: 150px; background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3em; flex-shrink: 0; }
+    .experience-image { width: 200px; height: 150px; background: #4a90b8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3em; flex-shrink: 0; }
     .experience-content h3 { color: var(--brand-1); margin-bottom: 5px; font-size: 1.3em; }
     .company { font-weight: 600; color: var(--muted-text); margin-bottom: 5px; }
     .dates { color: #888; font-size: 0.9em; margin-bottom: 15px; }
@@ -98,9 +98,9 @@
     /* Floating button */
     .floating-cta { position: fixed; bottom: 20px; left: 30px; z-index: 1000; }
     .floating-button {
-      background: linear-gradient(135deg, var(--brand-1) 0%, var(--brand-2) 100%);
-      color: #fff; border: 3px solid #5a67d8; padding: 12px 18px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer;
-      box-shadow: 0 4px 8px rgba(102,126,234,0.3);
+      background: #2c5282;
+      color: #fff; border: 3px solid #1a365d; padding: 12px 18px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer;
+      box-shadow: 0 4px 8px rgba(44, 82, 130, 0.3);
       transform: rotate(-5deg);
       transition: transform 0.2s;
       font-family: inherit;
@@ -349,7 +349,21 @@
 
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
-          this.img.src = container.dataset.revealImg || '';
+          
+          // Handle base URL for deployments (GitHub Pages, etc.)
+          // Get the base path from current location (handles /nicholas-nitsche-site/ or /)
+          const basePath = window.location.pathname.endsWith('/') 
+            ? window.location.pathname 
+            : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+          
+          // Resolve image path relative to base
+          let imgSrc = container.dataset.revealImg || '';
+          if (imgSrc.startsWith('/')) {
+            // Convert absolute path to be relative to current base
+            imgSrc = basePath + imgSrc.slice(1);
+          }
+          this.img.src = imgSrc;
+          
           this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.4;
           this.mouseX = -999; this.mouseY = -999; this.isHovering = false;
           this.dpr = Math.max(1, window.devicePixelRatio || 1);
@@ -459,8 +473,10 @@
           triggerBreakingAnimation();
           
           // Navigate after animation completes (2 seconds)
+          // Use relative path that works with any base URL
           setTimeout(() => {
-            window.location.href = 'world.html';
+            const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+            window.location.href = basePath + 'world.html';
           }, 2000);
         });
       }

@@ -16,9 +16,6 @@ export const ARROW_DOWN = 'arrowdown'
 export const ARROW_RIGHT = 'arrowright'
 export const DIRECTIONS = [W, A, S, D, ARROW_UP, ARROW_LEFT, ARROW_DOWN, ARROW_RIGHT]
 
-// Toggle running functionality on/off
-export const ENABLE_RUNNING = false  // Set to true to enable running with Shift key
-
 // Model file constant - change this to load a different GLB model
 // Make sure the file exists in the /public/models/ directory
 // The animations will automatically update based on the model file name
@@ -119,6 +116,9 @@ export function addModelOrientation(modelFile, facesNegativeZ) {
     console.log(`Added orientation mapping for ${modelFile}: faces ${facesNegativeZ ? '-Z' : '+Z'} direction`);
 }
 
+// KeyDisplay - Debug UI for showing key states (hidden by default)
+const SHOW_KEY_DISPLAY = false  // Set to true to show WASD key indicators
+
 export class KeyDisplay {
 
     constructor() {
@@ -141,6 +141,7 @@ export class KeyDisplay {
             v.style.fontSize = '50px'
             v.style.fontWeight = '800'
             v.style.position = 'absolute'
+            v.style.display = SHOW_KEY_DISPLAY ? 'block' : 'none'  // Hidden by default
             v.textContent = k
         })
 

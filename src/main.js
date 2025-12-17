@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CharacterControls } from './characterControls.js'
-import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE, MODEL_JUMP_FREEZE_FRAME, ENABLE_RUNNING } from './utils.js'
+import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE, MODEL_JUMP_FREEZE_FRAME } from './utils.js'
 
 // OUTLINE SHADER CONSTANTS
 const ENABLE_OUTLINE_SHADER = false  // Set to false to disable outline shader globally
@@ -457,44 +457,18 @@ function onWindowResize() {
 window.addEventListener('resize', onWindowResize);
 
 function generateFloor() {
-    // TEXTURES
-    const textureLoader = new THREE.TextureLoader();
-    const placeholder = textureLoader.load(`${import.meta.env.BASE_URL}textures/placeholder/placeholder.png`);
-    const sandBaseColor = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_COLOR.jpg`);
-    const sandNormalMap = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_NRM.jpg`);
-    const sandHeightMap = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_DISP.jpg`);
-    const sandAmbientOcclusion = textureLoader.load(`${import.meta.env.BASE_URL}textures/sand/Sand 002_OCC.jpg`);
-
     const WIDTH = 80
     const LENGTH = 80
 
-    // Create a box geometry for the floor to give it thickness for solidify effect
+    // Create a box geometry for the floor to give it thickness
     const geometry = new THREE.BoxGeometry(WIDTH, 0.5, LENGTH);
-    const material = new THREE.MeshStandardMaterial(
-        {
-            map: sandBaseColor, normalMap: sandNormalMap,
-            displacementMap: sandHeightMap, displacementScale: 0.1,
-            aoMap: sandAmbientOcclusion
-        })
-    wrapAndRepeatTexture(material.map)
-    wrapAndRepeatTexture(material.normalMap)
-    wrapAndRepeatTexture(material.displacementMap)
-    wrapAndRepeatTexture(material.aoMap)
-
-    const solidMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
-    const floor = new THREE.Mesh(geometry, solidMaterial)
+    const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x000000 });
+    const floor = new THREE.Mesh(geometry, floorMaterial)
     floor.receiveShadow = true
     floor.position.y = -0.25 // Position so the top is at y=0
     scene.add(floor)
-    
-    // Solidify the floor
-    // solidify(floor, 1);
 }
 
-function wrapAndRepeatTexture (map) {
-    map.wrapS = map.wrapT = THREE.RepeatWrapping
-    map.repeat.x = map.repeat.y = 10
-}
 
 // LOAD ENVIRONMENT MODELS (Individual Chunks)
 function loadEnvironmentModels() {
@@ -647,10 +621,6 @@ const solidify = (mesh, thickness = 0.02) => {
   }
 }
 
-// FINAL ADD MODEL METHOD (yt1 shader)
-const addModel = (mesh) => {  
-
-}
 
 // ROBOTS
 // Function to load a robot at a specific position and rotation
