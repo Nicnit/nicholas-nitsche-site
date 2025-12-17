@@ -5,6 +5,18 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CharacterControls } from './characterControls.js'
 import { KeyDisplay, ANIMATIONS, CHARACTER_MODEL_FILE, CHARACTER_SCALE, MODEL_JUMP_FREEZE_FRAME } from './utils.js'
 
+// LOADING SCREEN
+function hideLoadingScreen() {
+    const loadingScreen = document.getElementById('loading-screen');
+    if (loadingScreen) {
+        loadingScreen.classList.add('hidden');
+        // Remove from DOM after transition
+        setTimeout(() => {
+            loadingScreen.remove();
+        }, 500);
+    }
+}
+
 // OUTLINE SHADER CONSTANTS
 const ENABLE_OUTLINE_SHADER = false  // Set to false to disable outline shader globally
 const CHARACTER_OUTLINE_THICKNESS = 0.05  // Adjust this value to change character outline thickness
@@ -42,13 +54,13 @@ let isCharacterNearInteractable = false
 const environmentCollisionMeshes = []
 
 // CAMERA
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 250);
 // Initial camera position - will be set after character loads to position behind character
 
 // RENDERER
 const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg') });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Cap at 2 for performance
 renderer.shadowMap.enabled = true
 
 // CONTROLS
@@ -72,8 +84,8 @@ dirLight.shadow.camera.left = - 50;
 dirLight.shadow.camera.right = 50;
 dirLight.shadow.camera.near = 0.1;
 dirLight.shadow.camera.far = 200;
-dirLight.shadow.mapSize.width = 4096;
-dirLight.shadow.mapSize.height = 4096;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
 scene.add(dirLight);
 
 // PROXIMITY ICON CLASS
@@ -168,7 +180,6 @@ loadEnvironmentModels()
 // MODEL WITH ANIMATIONS
 var characterControls
 const characterPath = `${import.meta.env.BASE_URL}models/${CHARACTER_MODEL_FILE}`;
-console.log(`Loading character from: ${characterPath}`);
 new GLTFLoader().load(characterPath, function (gltf) {
     const model = gltf.scene;
     
@@ -183,9 +194,7 @@ new GLTFLoader().load(characterPath, function (gltf) {
     
     model.traverse(function (object) {
         if (object.isMesh || object.isSkinnedMesh) {
-            console.log('Found mesh:', object.type, 'isSkinnedMesh:', object.isSkinnedMesh);
             object.castShadow = true;
-            // Ensure geometry has proper normals for solidify effect
             object.geometry.computeVertexNormals();
             if (ENABLE_OUTLINE_SHADER) {
                 solidify(object, CHARACTER_OUTLINE_THICKNESS);
@@ -237,20 +246,6 @@ new GLTFLoader().load(characterPath, function (gltf) {
 const keysPressed = {  }
 const keyDisplayQueue = new KeyDisplay();
 
-// Debug display for character controls (hidden for production)
-const debugDiv = document.createElement('div');
-debugDiv.style.position = 'absolute';
-debugDiv.style.top = '10px';
-debugDiv.style.left = '10px';
-debugDiv.style.color = 'white';
-debugDiv.style.backgroundColor = 'rgba(0,0,0,0.7)';
-debugDiv.style.padding = '10px';
-debugDiv.style.fontFamily = 'monospace';
-debugDiv.style.fontSize = '12px';
-debugDiv.style.zIndex = '1000';
-debugDiv.style.display = 'none'; // Hidden for production
-debugDiv.innerHTML = 'Character Controls Debug<br>Waiting for model to load...';
-document.body.appendChild(debugDiv);
 document.addEventListener('keydown', (event) => {
     keyDisplayQueue.down(event.key)
     
@@ -470,7 +465,7 @@ function generateFloor() {
 }
 
 
-// LOAD ENVIRONMENT MODELS (Individual Chunks)
+// LOAD ENVIRONMENT MODELS (Individual Chunks - progressive loading)
 function loadEnvironmentModels() {
     const gltfLoader = new GLTFLoader();
     
@@ -499,9 +494,7 @@ function loadEnvironmentModels() {
     // Load each chunk file
     chunkFiles.forEach((chunkFile) => {
         const chunkPath = `${import.meta.env.BASE_URL}Environment/Chunks/${chunkFile}`;
-        console.log(`Loading chunk from: ${chunkPath}`);
         gltfLoader.load(chunkPath, function(gltf) {
-            console.log(`${chunkFile} loaded`);
             const chunkModel = gltf.scene;
             
             // Apply configurable transform
@@ -531,14 +524,10 @@ function loadEnvironmentModels() {
             scene.add(chunkModel);
             loadedChunks++;
             
-            console.log(`Chunk ${loadedChunks}/${totalChunks} loaded: ${chunkFile}`);
+            // Hide loading screen when all chunks loaded
             if (loadedChunks === totalChunks) {
-                console.log('All environment chunks loaded successfully!');
-                console.log('Total collision meshes:', environmentCollisionMeshes.length);
+                hideLoadingScreen();
             }
-            
-        }, undefined, function(error) {
-            console.error(`Error loading chunk ${chunkFile}:`, error);
         });
     });
 }
@@ -631,7 +620,6 @@ const solidify = (mesh, thickness = 0.02) => {
 function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave', lightIntensity = 5, lookAtPlayer = true, message = null) {
     const gltfLoader = new GLTFLoader();
     const robotPath = `${import.meta.env.BASE_URL}models/Robot.glb`;
-    console.log(`Loading robot from: ${robotPath}`);
     gltfLoader.load(robotPath, function(gltf) {
         const robotModel = gltf.scene;
         
@@ -749,17 +737,10 @@ function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave', lightInten
             }
         }
         
-        console.log(`Robot loaded at (${x}, ${y}, ${z}) with rotation ${rotationYDegrees}°`);
-        
         // Setup animations - mixer applied to robotModel, not robotGroup
         const gltfAnimations = gltf.animations;
         const mixer = new THREE.AnimationMixer(robotModel);
         robotMixers.push(mixer);
-        
-        // Log available animations for debugging (only once)
-        if (robotMixers.length === 1) {
-            console.log('Robot animations available:', gltfAnimations.map(a => a.name));
-        }
         
         // Find and play animation based on type
         let selectedAnimation = null;
@@ -812,9 +793,6 @@ function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave', lightInten
         if (selectedAnimation) {
             originalAction = mixer.clipAction(selectedAnimation);
             originalAction.play();
-            if (robotMixers.length === 1) {
-                console.log(`Playing ${animationType} animation: ${selectedAnimation.name}`);
-            }
         }
         
         if (idleAnimation) {
@@ -843,8 +821,6 @@ function loadRobot(x, y, z, rotationYDegrees, animationType = 'wave', lightInten
         // Rotation will be set dynamically in animate() loop to face character
         // No fixed rotation needed
         
-    }, undefined, function(error) {
-        console.error('Error loading robot:', error);
     });
 }
 
@@ -938,9 +914,6 @@ if (ENABLE_PROXIMITY_ICONS) {
             }
         });
         
-        console.log('Proximity icon system initialized');
-    }, undefined, (error) => {
-        console.error('Error loading proximity icon texture:', error);
     });
 }
 

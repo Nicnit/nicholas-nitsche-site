@@ -405,9 +405,26 @@
           ctx.clearRect(0, 0, w, h);
           if (!isHovering) return;
 
-          // Draw image
+          // Draw image with "cover" style (maintain aspect ratio, crop excess)
           ctx.globalCompositeOperation = 'source-over';
-          ctx.drawImage(img, 0, 0, w, h);
+          const imgAspect = img.width / img.height;
+          const canvasAspect = w / h;
+          let drawW, drawH, drawX, drawY;
+          
+          if (imgAspect > canvasAspect) {
+            // Image is wider - fit height, crop width
+            drawH = h;
+            drawW = h * imgAspect;
+            drawX = (w - drawW) / 2;
+            drawY = 0;
+          } else {
+            // Image is taller - fit width, crop height
+            drawW = w;
+            drawH = w / imgAspect;
+            drawX = 0;
+            drawY = (h - drawH) / 2;
+          }
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
           // Mask
           ctx.globalCompositeOperation = 'destination-in';
