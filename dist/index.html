@@ -334,7 +334,7 @@
     
     <script>
     // Reset breaking animation state on page load (fixes back navigation issue)
-    (function resetBreakingState() {
+    function resetBreakingState() {
       document.body.classList.remove('breaking');
       document.querySelectorAll('.breaking-overlay').forEach(el => el.remove());
       // Reset any inline break animation styles
@@ -343,7 +343,15 @@
         el.style.removeProperty('--break-y');
         el.style.removeProperty('--break-rot');
       });
-    })();
+    }
+    // Run immediately
+    resetBreakingState();
+    // Also run when page is restored from bfcache (back/forward navigation)
+    window.addEventListener('pageshow', function(event) {
+      if (event.persisted) {
+        resetBreakingState();
+      }
+    });
 
     /*
       DRY Reveal Mask (Canvas) implementation

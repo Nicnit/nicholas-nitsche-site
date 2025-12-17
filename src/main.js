@@ -255,6 +255,12 @@ const keysPressed = {  }
 const keyDisplayQueue = new KeyDisplay();
 
 document.addEventListener('keydown', (event) => {
+    // Prevent browser default actions for game controls (fixes Firefox quick find issue)
+    const gameKeys = ['w', 'a', 's', 'd', 'e', ' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'];
+    if (gameKeys.includes(event.key.toLowerCase())) {
+        event.preventDefault();
+    }
+    
     keyDisplayQueue.down(event.key)
     
     // Handle E key for interaction (toggle open/close) or welcome message
