@@ -180,66 +180,74 @@ loadEnvironmentModels()
 // MODEL WITH ANIMATIONS
 var characterControls
 const characterPath = `${import.meta.env.BASE_URL}models/${CHARACTER_MODEL_FILE}`;
-new GLTFLoader().load(characterPath, function (gltf) {
-    const model = gltf.scene;
-    
-    // Scale down the character model (adjust the scale factor as needed)
-    model.scale.set(CHARACTER_SCALE, CHARACTER_SCALE, CHARACTER_SCALE);
-    
-    // Set starting position (X, Y, Z)
-    model.position.set(10, CHARACTER_Y_OFFSET, 15);
-    
-    // Set default starting rotation (90 degrees on Y axis)
-    model.rotation.y = THREE.MathUtils.degToRad(90);
-    
-    model.traverse(function (object) {
-        if (object.isMesh || object.isSkinnedMesh) {
-            object.castShadow = true;
-            object.geometry.computeVertexNormals();
-            if (ENABLE_OUTLINE_SHADER) {
-                solidify(object, CHARACTER_OUTLINE_THICKNESS);
+new GLTFLoader().load(
+    characterPath,
+    function (gltf) {
+        const model = gltf.scene;
+        
+        // Scale down the character model (adjust the scale factor as needed)
+        model.scale.set(CHARACTER_SCALE, CHARACTER_SCALE, CHARACTER_SCALE);
+        
+        // Set starting position (X, Y, Z)
+        model.position.set(10, CHARACTER_Y_OFFSET, 15);
+        
+        // Set default starting rotation (90 degrees on Y axis)
+        model.rotation.y = THREE.MathUtils.degToRad(90);
+        
+        model.traverse(function (object) {
+            if (object.isMesh || object.isSkinnedMesh) {
+                object.castShadow = true;
+                object.geometry.computeVertexNormals();
+                if (ENABLE_OUTLINE_SHADER) {
+                    solidify(object, CHARACTER_OUTLINE_THICKNESS);
+                }
             }
-        }
-    });
-    scene.add(model);
+        });
+        scene.add(model);
 
-    const gltfAnimations = gltf.animations;
-    const mixer = new THREE.AnimationMixer(model);
-    const animationsMap = new Map()
-    gltfAnimations.filter(a => a.name != 'TPose').forEach((a) => {
-        animationsMap.set(a.name, mixer.clipAction(a))
-    })
+        const gltfAnimations = gltf.animations;
+        const mixer = new THREE.AnimationMixer(model);
+        const animationsMap = new Map()
+        gltfAnimations.filter(a => a.name != 'TPose').forEach((a) => {
+            animationsMap.set(a.name, mixer.clipAction(a))
+        })
 
-    characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE, JUMP_HEIGHT, JUMP_DURATION, MODEL_JUMP_FREEZE_FRAME, environmentCollisionMeshes)
-    
-    // Position camera behind character, looking forward
-    // Character is at (10, 0.3, 15) facing 90 degrees (positive X direction)
-    // Behind character is in negative X direction, looking forward (positive X)
-    const characterStartX = 10;
-    const characterStartY = CHARACTER_Y_OFFSET;
-    const characterStartZ = 15;
-    const cameraDistance = 2.5; // Distance behind character
-    const cameraHeight = 1.5; // Height offset above character
-    
-    // Calculate position behind character based on rotation (90 degrees = facing +X)
-    // Behind means opposite of facing direction
-    const rotationRadians = THREE.MathUtils.degToRad(90);
-    const behindOffsetX = -Math.sin(rotationRadians) * cameraDistance;
-    const behindOffsetZ = -Math.cos(rotationRadians) * cameraDistance;
-    
-    camera.position.set(
-        characterStartX + behindOffsetX,
-        characterStartY + cameraHeight,
-        characterStartZ + behindOffsetZ
-    );
-    
-    // Set initial camera target to look forward (in direction character is facing)
-    orbitControls.target.set(characterStartX + 5, characterStartY + 1, characterStartZ);
-    orbitControls.update();
-    
-    // Show welcome message when character loads
-    showWelcomeMessage();
-});
+        characterControls = new CharacterControls(model, mixer, animationsMap, orbitControls, camera, ANIMATIONS.IDLE, JUMP_HEIGHT, JUMP_DURATION, MODEL_JUMP_FREEZE_FRAME, environmentCollisionMeshes)
+        
+        // Position camera behind character, looking forward
+        // Character is at (10, 0.3, 15) facing 90 degrees (positive X direction)
+        // Behind character is in negative X direction, looking forward (positive X)
+        const characterStartX = 10;
+        const characterStartY = CHARACTER_Y_OFFSET;
+        const characterStartZ = 15;
+        const cameraDistance = 2.5; // Distance behind character
+        const cameraHeight = 1.5; // Height offset above character
+        
+        // Calculate position behind character based on rotation (90 degrees = facing +X)
+        // Behind means opposite of facing direction
+        const rotationRadians = THREE.MathUtils.degToRad(90);
+        const behindOffsetX = -Math.sin(rotationRadians) * cameraDistance;
+        const behindOffsetZ = -Math.cos(rotationRadians) * cameraDistance;
+        
+        camera.position.set(
+            characterStartX + behindOffsetX,
+            characterStartY + cameraHeight,
+            characterStartZ + behindOffsetZ
+        );
+        
+        // Set initial camera target to look forward (in direction character is facing)
+        orbitControls.target.set(characterStartX + 5, characterStartY + 1, characterStartZ);
+        orbitControls.update();
+        
+        // Show welcome message when character loads
+        showWelcomeMessage();
+    },
+    undefined, // progress callback
+    function (error) {
+        console.error('Failed to load character model:', error);
+        hideLoadingScreen(); // Allow page to proceed even without character
+    }
+);
 
 
 // CONTROL KEYS
@@ -491,44 +499,55 @@ function loadEnvironmentModels() {
     let loadedChunks = 0;
     const totalChunks = chunkFiles.length;
     
+    // Helper function to check completion
+    function checkLoadComplete() {
+        loadedChunks++;
+        if (loadedChunks >= totalChunks) {
+            hideLoadingScreen();
+        }
+    }
+    
     // Load each chunk file
     chunkFiles.forEach((chunkFile) => {
         const chunkPath = `${import.meta.env.BASE_URL}Environment/Chunks/${chunkFile}`;
-        gltfLoader.load(chunkPath, function(gltf) {
-            const chunkModel = gltf.scene;
-            
-            // Apply configurable transform
-            chunkModel.position.copy(ENVIRONMENT_POSITION);
-            chunkModel.rotation.copy(ENVIRONMENT_ROTATION);
-            chunkModel.scale.copy(ENVIRONMENT_SCALE);
-            
-            // Enable shadows and store meshes for collision
-            chunkModel.traverse((child) => {
-                if (child.isMesh) {
-                    child.castShadow = false; // Disabled for performance
-                    child.receiveShadow = true;
-                    
-                    // Add to collision meshes array
-                    environmentCollisionMeshes.push(child);
-                    
-                    // Handle transparency if material has transparency
-                    if (child.material && child.material.transparent) {
-                        if (child.material.opacity === undefined || child.material.opacity === 1) {
-                            child.material.opacity = 0.5;
+        gltfLoader.load(
+            chunkPath,
+            function(gltf) {
+                const chunkModel = gltf.scene;
+                
+                // Apply configurable transform
+                chunkModel.position.copy(ENVIRONMENT_POSITION);
+                chunkModel.rotation.copy(ENVIRONMENT_ROTATION);
+                chunkModel.scale.copy(ENVIRONMENT_SCALE);
+                
+                // Enable shadows and store meshes for collision
+                chunkModel.traverse((child) => {
+                    if (child.isMesh) {
+                        child.castShadow = false; // Disabled for performance
+                        child.receiveShadow = true;
+                        
+                        // Add to collision meshes array
+                        environmentCollisionMeshes.push(child);
+                        
+                        // Handle transparency if material has transparency
+                        if (child.material && child.material.transparent) {
+                            if (child.material.opacity === undefined || child.material.opacity === 1) {
+                                child.material.opacity = 0.5;
+                            }
+                            child.material.needsUpdate = true;
                         }
-                        child.material.needsUpdate = true;
                     }
-                }
-            });
-            
-            scene.add(chunkModel);
-            loadedChunks++;
-            
-            // Hide loading screen when all chunks loaded
-            if (loadedChunks === totalChunks) {
-                hideLoadingScreen();
+                });
+                
+                scene.add(chunkModel);
+                checkLoadComplete();
+            },
+            undefined, // progress callback
+            function(error) {
+                console.error(`Failed to load chunk: ${chunkFile}`, error);
+                checkLoadComplete(); // Still count as "complete" to avoid stuck loading
             }
-        });
+        );
     });
 }
 
