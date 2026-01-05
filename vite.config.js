@@ -10,11 +10,12 @@ export default defineConfig({
     assetsDir: 'assets',
     // Ensure large 3D model files are handled properly
     chunkSizeWarningLimit: 1000,
-    // Include world.html as an entry point
+    // Include all HTML pages as entry points
     rollupOptions: {
       input: {
         main: './index.html',
-        world: './world.html'
+        world: './world.html',
+        profile: './profile.html'
       }
     }
   },
