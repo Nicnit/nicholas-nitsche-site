@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/nicholas-nitsche-site/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Site Backend</title>
+    <script type="module" crossorigin src="/nicholas-nitsche-site/assets/world-qQp8fRbS.js"></script>
+    <link rel="stylesheet" crossorigin href="/nicholas-nitsche-site/assets/world-BE7KSKHP.css">
+  </head>
+  <body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Loading 3D World...</p>
+      </div>
+    </div>
+
+    <canvas id="bg"></canvas>
+
+    <!-- Interaction Message UI -->
+    <div id="interaction-message" class="hidden">
+      <div class="message-content">
+        <p id="message-text"></p>
+        <span class="message-hint">Press E or ESC to close</span>
+      </div>
+    </div>
+
+    <!-- Welcome Message UI -->
+    <div id="welcome-message" class="hidden">
+      <div class="message-content">
+        <p id="welcome-text">WASD or arrow keys to move. Left click drag to see. This experience takes about 2 minutes. Note: Some browsers (e.g. Firefox) and extensions may interrupt keyboard input.</p>
+        <span class="message-hint">Press E to close</span>
+      </div>
+    </div>
+
+    <div id="app"></div>
+  </body>
+</html>
+
