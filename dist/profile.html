@@ -41,9 +41,9 @@
       <!-- FreezeFramed - Playable WebGL Game -->
       <div class="profile-tile" 
            data-type="webgl-game" 
-           data-game-path="/games/FreezeFramed/"
+           data-game-path="games/FreezeFramed/"
            data-game-title="FreezeFramed"
-           data-reveal-img="/Media/FreezeFramed.png"
+           data-reveal-img="Media/FreezeFramed.png"
            data-reveal-radius="0.5">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
@@ -66,9 +66,9 @@
       <!-- Temperance - Playable WebGL Game -->
       <div class="profile-tile" 
            data-type="webgl-game" 
-           data-game-path="/games/Temperance/"
+           data-game-path="games/Temperance/"
            data-game-title="Temperance"
-           data-reveal-img="/Media/Temperance.png"
+           data-reveal-img="Media/Temperance.png"
            data-reveal-radius="0.5">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
@@ -92,7 +92,7 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://www.gtvgdev.com/games-archive/bonbon"
-           data-reveal-img="/Media/BonBonFire.png"
+           data-reveal-img="Media/BonBonFire.png"
            data-reveal-radius="0.5">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
@@ -109,7 +109,7 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://www.gtvgdev.com/games-archive/hadopelagic"
-           data-reveal-img="/Media/Hadopelagic.png"
+           data-reveal-img="Media/Hadopelagic.png"
            data-reveal-radius="0.5">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
@@ -134,7 +134,7 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://lmcfilms.lmc.gatech.edu/cineinnovate-studios-vip/"
-           data-reveal-img="/Media/CineRoomFlipped.png"
+           data-reveal-img="Media/CineRoomFlipped.png"
            data-reveal-radius="0.5">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
@@ -155,7 +155,7 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://patriamstudios.com/"
-           data-reveal-img="/Media/Thenithria.png"
+           data-reveal-img="Media/Thenithria.png"
            data-reveal-radius="0.5">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
@@ -221,14 +221,8 @@
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
           
-          const basePath = window.location.pathname.endsWith('/') 
-            ? window.location.pathname 
-            : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-          
-          let imgSrc = container.dataset.revealImg || '';
-          if (imgSrc.startsWith('/')) {
-            imgSrc = basePath + imgSrc.slice(1);
-          }
+          // Use relative path directly (works in both dev and production)
+          const imgSrc = container.dataset.revealImg || '';
           this.img.src = imgSrc;
           
           this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.4;
@@ -340,15 +334,8 @@
         gameLoading.style.display = 'flex';
         gameFrame.style.display = 'none';
         
-        // Construct full game URL
-        const basePath = window.location.pathname.endsWith('/') 
-          ? window.location.pathname 
-          : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
-        
+        // Use relative path directly (works in both dev and production)
         let fullPath = gamePath;
-        if (gamePath.startsWith('/')) {
-          fullPath = basePath + gamePath.slice(1);
-        }
         
         // Add index.html if path ends with /
         if (fullPath.endsWith('/')) {
