@@ -154,7 +154,7 @@ body {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 
@@ -177,6 +177,9 @@ body {
   position: relative;
   z-index: 1;
   padding-bottom: 50px; /* Space for absolutely positioned button */
+  text-align: left;
+  align-self: flex-start;
+  width: 100%;
 }
 
 /* Buttons stay above the reveal mask - positioned outside tile-content flow */
