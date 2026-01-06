@@ -8,8 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "npm run deploy-from-main",
-    "deploy-from-main": "git checkout main && git pull origin main && npm run build && git checkout --orphan gh-pages-temp && git rm -rf . >/dev/null 2>&1 && cp -r dist/* . && cp -r public/Media . && git add -A && git commit -m \"Deploy from main: $(git log -1 --pretty=format:'%h %s')\" && git push origin gh-pages-temp:gh-pages --force && git checkout main && git branch -D gh-pages-temp"
+    "deploy": "npm run deploy-to-main",
+    "deploy-to-main": "npm run build && git add dist/ && git commit -m \"Update build: $(git log -1 --pretty=format:'%h %s')\" && git push origin main"
   },
   "devDependencies": {
     "gh-pages": "^6.3.0",

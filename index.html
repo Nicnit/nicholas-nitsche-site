@@ -601,6 +601,12 @@
             // Convert absolute path to be relative to current base
             imgSrc = basePath + imgSrc.slice(1);
           }
+          
+          // Add cache busting to prevent browser extension issues
+          const timestamp = Date.now();
+          const separator = imgSrc.includes('?') ? '&' : '?';
+          imgSrc = imgSrc + separator + '_v=' + timestamp;
+          
           this.img.src = imgSrc;
           
           this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.4;
@@ -615,13 +621,17 @@
 
           // Init
           this.img.onload = this.resize.bind(this);
-          this.img.onerror = () => {
+          this.img.onerror = (error) => {
             // If crossOrigin fails, try without it
             if (this.img.crossOrigin === "anonymous") {
               this.img.crossOrigin = "";
-              this.img.src = imgSrc;
+              this.img.src = imgSrc.replace(/\?_v=\d+/, '');
             } else {
-              console.warn('Failed to load reveal image:', imgSrc);
+              // Filter out browser extension errors
+              const errorMessage = error?.message || error?.toString() || '';
+              if (!errorMessage.includes('clipboard') && !errorMessage.includes('image input')) {
+                console.warn('Failed to load reveal image:', imgSrc, error);
+              }
             }
           };
           window.addEventListener('resize', this.onResize, { passive: true });
