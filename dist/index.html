@@ -39,10 +39,11 @@
     .contact-info a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.7); transition: border-color 0.3s; }
     .contact-info a:hover { border-bottom-color: #fff; }
 
+
+
     /* Layout */
     .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
     .sidebar { position: sticky; top: 20px; height: fit-content; }
-    .main-content { }
     section { margin-bottom: 50px; }
     h2 { font-size: 2em; margin-bottom: 25px; color: var(--brand-1); font-weight: 400; }
 
@@ -56,12 +57,11 @@
     .education-item li:before, .experience-content li:before { content: "•"; position: absolute; left: 0; color: var(--brand-1); font-weight: bold; }
 
     /* Experience */
-    .experience-item { display: grid; grid-template-columns: 200px 1fr; gap: 25px; margin-bottom: 40px; padding: 25px; background: var(--light); border-radius: 10px; transition: border-color 0.3s; position: relative; overflow: hidden; border: 2px solid transparent; }
+    .experience-item { display: block; margin-bottom: 40px; padding: 25px; background: var(--light); border-radius: 10px; transition: border-color 0.3s; position: relative; overflow: hidden; border: 2px solid transparent; }
     .experience-item:hover { border-color: var(--brand-1); }
 
     /* Unify previous has-reveal / split-background variants into one */
     .experience-item.reveal-enabled { cursor: default; }
-    .experience-item.reveal-enabled .experience-image { position: relative; z-index: 1; }
     .experience-item.reveal-enabled .experience-content { position: relative; }
     .experience-item.reveal-enabled .experience-content h3,
     .experience-item.reveal-enabled .experience-content .dates,
@@ -69,8 +69,6 @@
     .experience-item.reveal-enabled .experience-content p,
     .experience-item.reveal-enabled .experience-content ul { position: relative; z-index: 3; }
     .experience-item.reveal-enabled .company a { background: #fff; color: var(--muted-text) !important; padding: 3px 6px; border-radius: 4px; box-shadow: 0 3px 10px rgba(44, 82, 130, 0.25); display: inline-block; font-weight: 600; }
-
-    .experience-image { width: 200px; height: 150px; background: #4a90b8; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 3em; flex-shrink: 0; }
     .experience-content h3 { color: var(--brand-1); margin-bottom: 5px; font-size: 1.3em; }
     .company { font-weight: 600; color: var(--muted-text); margin-bottom: 5px; }
     .dates { color: #888; font-size: 0.9em; margin-bottom: 15px; }
@@ -85,16 +83,6 @@
     .skill-category:last-child { margin-bottom: 0; }
     .skill-label { font-weight: 600; color: var(--brand-1); margin-bottom: 8px; display: block; }
     .skill-content { color: var(--muted-text); line-height: 1.8; }
-
-    /* Projects dropdown */
-    .projects-dropdown { cursor: pointer; padding: 15px 20px; background: #fff; color: var(--brand-1); border-radius: 8px; border: 2px solid var(--brand-1); transition: all 0.3s; font-weight: 600; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
-    .projects-dropdown:hover { background: #f0f0f0; }
-    .dropdown-arrow { transition: transform 0.3s; }
-    .dropdown-arrow.open { transform: rotate(180deg); }
-    .projects-list { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
-    .projects-list.open { max-height: 200px; }
-    .project-link { display: block; padding: 15px 20px; margin-bottom: 10px; background: #fff; color: var(--brand-1); text-decoration: none; border-radius: 8px; border: 2px solid var(--brand-1); transition: all 0.3s; font-weight: 600; }
-    .project-link:hover { background: var(--brand-1); color: #fff; transform: translateX(5px); }
 
     /* Floating button */
     .floating-cta { position: fixed; bottom: 20px; left: 30px; z-index: 1000; }
@@ -166,13 +154,23 @@
       100% { background: rgba(0, 0, 0, 1); }
     }
 
+        /* Page Views */
+        .page-view {
+          display: none;
+        }
+        .page-view.active {
+          display: block;
+        }
+        .nav-link {
+          cursor: pointer;
+        }
+
         @media (max-width: 968px) {
       .container { grid-template-columns: 1fr; }
       .sidebar { position: static; }
-      .experience-item { grid-template-columns: 1fr; }
-      .experience-image { width: 100%; height: 200px; }
         }
     </style>
+    <link rel="stylesheet" crossorigin href="/nicholas-nitsche-site/assets/shared-C0jI6UTn.css">
   </head>
   <body>
     <header>
@@ -181,22 +179,33 @@
     </video>
         <div class="video-overlay"></div>
         <div class="video-fade"></div>
+        <nav class="site-nav">
+            <button class="nav-link active" data-view="home">Home</button>
+            <button class="nav-link" data-view="projects">Projects & Games</button>
+        </nav>
         <div class="header-content">
-            <h1>Nicholas Nitsche</h1>
-      <div class="contact-info">Atlanta, Georgia |
+            <h1 id="header-title">Nicholas Nitsche</h1>
+      <div class="contact-info" id="header-subtitle">Atlanta, Georgia |
                 <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | 
         <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">LinkedIn</a>
             </div>
         </div>
     </header>
 
+    <!-- Home View -->
+    <div class="page-view active" id="home-view">
     <div class="container">
         <aside class="sidebar">
             <section id="summary">
                 <h2>About Me</h2>
                 <div class="summary-box">
-                    <p>Aspiring Software Engineer with practical experience onboarding and immediately contributing to projects. Experienced team leader of cross-functional projects, focused on software development, public policy, and various intersections arising therefrom.</p>
-                </div>
+                    <p>
+                      I enjoy programming tools and games, working with teams and across subteams, and gaining development experience.
+                      <br>
+                      I have experience leading teams in Unreal Engine, working across sub teams, learning new tools on the fly, and programming in C#, C, Java, Python, and more langauges.
+                      <br>
+                      I'm happy to dive into software development, cybersecurity, AI related fields, and game development and programming.
+                    </div>
             </section>
 
             <section id="education">
@@ -224,31 +233,8 @@
                         <div class="skill-content">Unity, C#, C++, Java, JavaScript/TypeScript, Python, SQL, R, Django, React, Perforce, Git, Unreal Engine 5, PyTorch</div>
                     </div>
                     <div class="skill-category">
-                        <span class="skill-label">Certifications</span>
-                        <div class="skill-content">CITI training</div>
-                    </div>
-                    <div class="skill-category">
                         <span class="skill-label">Interests</span>
                         <div class="skill-content">Game Jams, Magic: The Gathering, Tennis, Books</div>
-                    </div>
-                </div>
-            </section>
-
-            <section id="projects">
-                <h2>Projects</h2>
-        <div class="experience-item reveal-enabled" id="projects-experience" data-reveal-img="/Media/Temperance.png" data-reveal-radius="0.4">
-          <canvas class="reveal-layer"></canvas>
-          <div class="experience-content">
-            <div class="company">
-              <div class="projects-dropdown" role="button" aria-expanded="false" aria-controls="projects-list">
-                        <span>🎮 Game Portfolio</span>
-                        <span class="dropdown-arrow" id="projects-arrow">▼</span>
-                    </div>
-                    <div class="projects-list" id="projects-list">
-                <a href="https://simmer.io/my_uploads" target="_blank" rel="noreferrer noopener" class="project-link">Game Portfolio - Simmer.io</a>
-                <a href="https://inky90.itch.io/temperance" target="_blank" rel="noreferrer noopener" class="project-link">Temperance - itch.io</a>
-              </div>
-            </div>
                     </div>
                 </div>
             </section>
@@ -258,9 +244,8 @@
             <section id="experience">
                 <h2>Experience</h2>
                 
-        <div class="experience-item reveal-enabled" id="cine-experience" data-reveal-img="/Media/CineRoomFlipped.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="cine-experience" data-reveal-img="/Media/CineRoomFlipped.png" data-reveal-radius="0.6">
           <canvas class="reveal-layer"></canvas>
-                    <div class="experience-image">🎬</div>
                     <div class="experience-content">
                         <h3>Environment Design Team Lead</h3>
             <div class="company"><a href="https://lmcfilms.lmc.gatech.edu/cineinnovate-studios-vip/" target="_blank" rel="noreferrer noopener" style="color: #555; text-decoration: none; border-bottom: 2px solid var(--brand-1);">CinéInnovate Studios</a> - Georgia Tech VIP</div>
@@ -275,9 +260,8 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="programmer-designer" data-reveal-img="/Media/ThreeTwoOneCode.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="programmer-designer" data-reveal-img="/Media/ThreeTwoOneCode.png" data-reveal-radius="0.6">
           <canvas class="reveal-layer"></canvas>
-                    <div class="experience-image">🎮</div>
                     <div class="experience-content">
                         <h3>Programmer and Designer</h3>
             <div class="company"><a href="https://www.gtvgdev.com/" target="_blank" rel="noreferrer noopener" style="color: #555; text-decoration: none; border-bottom: 2px solid var(--brand-1);">VGDev</a> at Georgia Tech</div>
@@ -294,9 +278,8 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="patriam-experience" data-reveal-img="/Media/Thenithria.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="patriam-experience" data-reveal-img="/Media/Thenithria.png" data-reveal-radius="0.6">
           <canvas class="reveal-layer"></canvas>
-                    <div class="experience-image">⚔️</div>
                     <div class="experience-content">
                         <h3>Scripter / Programmer, Writer / Designer</h3>
             <div class="company"><a href="https://patriamstudios.com/" target="_blank" rel="noreferrer noopener" style="color: #555; text-decoration: none; border-bottom: 2px solid var(--brand-1);">Patriam Studios</a> - Wellington, New Zealand</div>
@@ -310,14 +293,13 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="modeler-experience" data-reveal-img="/Media/BonBonFire.png" data-reveal-radius="0.4">
+        <div class="experience-item reveal-enabled" id="modeler-experience" data-reveal-img="/Media/BonBonFire.png" data-reveal-radius="0.6">
           <canvas class="reveal-layer"></canvas>
-                    <div class="experience-image">🎨</div>
                     <div class="experience-content">
                         <h3>3D Modeler</h3>
             <div class="company">VGDev at Georgia Tech - <a href="https://lominoe.itch.io/bonbon" target="_blank" rel="noreferrer noopener" style="color: #555; text-decoration: none; border-bottom: 2px solid var(--brand-1);">"Bonbon"</a></div>
                         <div class="dates">August 2023 - May 2024</div>
-                        <p>Contributed to the production of award-winning game (Unity)</p>
+                        <p>Contributed to the production of large team sized game in Unity and Blender</p>
                         <ul>
                             <li>Worked in a task-oriented art and design team.</li>
                             <li>Designed, received feedback for, and 3D modeled assets using Blender.</li>
@@ -327,12 +309,244 @@
             </section>
         </main>
     </div>
+    </div>
+
+    <!-- Projects & Games View -->
+    <div class="page-view" id="projects-view">
+    <div class="tile-grid">
+      <!-- Games Section -->
+      <div class="section-header">
+        <h2>Games</h2>
+      </div>
+
+      <!-- Showcase Tile - Bonbon -->
+      <div class="profile-tile" 
+           data-type="showcase"
+           data-url="https://www.gtvgdev.com/games-archive/bonbon"
+           data-reveal-img="/Media/BonBonFire.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>Bonbon</h3>
+          <p class="tile-description">Medium/large team project, created 3D assets.</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>Worked under art subteam creating 3D assets. Blender, Unity, Kanban</p>
+          </div>
+        </div>
+      </div>
+    
+
+      <!-- Temperance - Playable WebGL Game -->
+      <div class="profile-tile" 
+           data-type="webgl-game" 
+           data-game-path="/games/Temperance/"
+           data-game-title="Temperance"
+           data-reveal-img="/Media/Temperance.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>Temperance</h3>
+          <p class="tile-description">A game jam project exploring themes of balance and control. Browser playable</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>
+              2D Platformer. Built a custom UI system handling UI state. Worked on gameplay systems and enemy AI.
+              This was part of the 48 hour 2024 Georgia Tech Winter Game Jam! C#, Unity, Blender, Git
+            </p>
+          </div>
+        </div>
+        <a href="https://inky90.itch.io/temperance" target="_blank" rel="noopener noreferrer" class="tile-external-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          itch.io
+        </a>
+      </div>
+
+      <!-- FreezeFramed - Playable WebGL Game -->
+      <div class="profile-tile" 
+           data-type="webgl-game" 
+           data-game-path="/games/FreezeFramed/"
+           data-game-title="FreezeFramed"
+           data-reveal-img="/Media/FreezeFramed.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>FreezeFramed</h3>
+          <p class="tile-description">A 2.5D game jam platformer using little big planet-like springjoint mechanics. Browser playable</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>
+              2.5D Platformer. Worked on movement, enemy AI, UI, and integration of level management, UI, audio, and gameplay systems. 
+              This was part of the 48 hour 2025 Georgia Tech Winter Game Jam! C#, Unity, Blender, Git
+            </p>
+          </div>
+        </div>
+        <a href="https://firefiames.itch.io/winterjamtest" target="_blank" rel="noopener noreferrer" class="tile-external-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          itch.io
+        </a>
+      </div>
+
+      <!-- Showcase Tile - Hadopelagic -->
+      <div class="profile-tile" 
+           data-type="showcase"
+           data-url="https://www.gtvgdev.com/games-archive/hadopelagic"
+           data-reveal-img="/Media/Hadopelagic.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>Hadopelagic</h3>
+          <p class="tile-description">VR rhythm-based action game for VGDev. Programmed player mechanics and enemy interactions using C# in Unity.</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>
+              Used C# and Meta VR SDKs to program player mechanics and enemy interactions. This VR dev experience was a first! 
+              Unity, C#, Meta VR SDKs, Git, Kanban
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projects Section -->
+      <div class="section-header">
+        <h2>Projects</h2>
+      </div>
+
+      <!-- Showcase Tile - Counterfactual Generator -->
+      <div class="profile-tile" 
+           data-type="showcase"
+           data-url="https://github.com/Nicnit/Counterfactuals-Generator-Analyzer"
+           data-reveal-img="/Media/CounterfactualAnalysisCode.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>Counterfactuals Generator and Analyzer</h3>
+          <p class="tile-description">Counterfactual anaylsis generator using autoregression, cyclical patterns, and compares real vs counterfactual data.</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>
+              A counterfactual analsysis generator meant for an air quality project, now generalized it. It uses 
+              time series inputs and compares the real data against the counterfactual data to determine reasonability of the real data.
+              Python, pandas, numpy, matplot, git
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase Tile - CinéInnovate -->
+      <div class="profile-tile" 
+           data-type="showcase"
+           data-url="https://lmcfilms.lmc.gatech.edu/cineinnovate-studios-vip/"
+           data-reveal-img="/Media/CineRoomFlipped.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>CinéInnovate Studios</h3>
+          <p class="tile-description">Environment Design Team Lead. Creating virtual worlds in Unreal Engine 5 for film production.</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>
+              Led and onboarded teams onto Unreal Engine 5. Created environments and lighting for film production. 
+              Worked with mocap, pre-production, and character design teams to create a virtual world for film production.
+              Unreal Engine 5, C++, Git, Kanban, Perforce
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase Tile - Patriam -->
+      <div class="profile-tile" 
+           data-type="showcase"
+           data-url="https://patriamstudios.com/"
+           data-reveal-img="/Media/Thenithria.png"
+           data-reveal-radius="0.5">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>Patriam Studios</h3>
+          <p class="tile-description">Scripting, narrative design, and quest implementation for an immersive game world.</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>
+              Designed enemies, questlines, and narratives. Implemented into a multiplayer server world. Heavily involved in pre-production. 
+              JavaScript, Kanban, Teams
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- Game Overlay -->
+    <div class="game-overlay" id="game-overlay">
+      <div class="game-overlay-header">
+        <span class="game-title" id="game-title">Game</span>
+        <button class="close-game-btn" id="close-game-btn">Close Game</button>
+      </div>
+      <div class="game-frame-container">
+        <div class="game-loading" id="game-loading">
+          <div class="game-loading-spinner"></div>
+          <span>Loading game...</span>
+        </div>
+        <iframe class="game-frame" id="game-frame" title="Game"></iframe>
+      </div>
+    </div>
 
   <div class="floating-cta">
     <button id="dont-click" class="floating-button" aria-label="Please do not click">DONT CLICK ME</button>
   </div>
     
     <script>
+    // Page View Switching
+    function switchView(viewName) {
+      // Hide all views
+      document.querySelectorAll('.page-view').forEach(view => {
+        view.classList.remove('active');
+      });
+      
+      // Show selected view
+      const targetView = document.getElementById(viewName + '-view');
+      if (targetView) {
+        targetView.classList.add('active');
+      }
+      
+      // Update navigation
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.view === viewName) {
+          link.classList.add('active');
+        }
+      });
+      
+      // Update header
+      const headerTitle = document.getElementById('header-title');
+      const headerSubtitle = document.getElementById('header-subtitle');
+      if (viewName === 'home') {
+        headerTitle.textContent = 'Nicholas Nitsche';
+        headerSubtitle.innerHTML = 'Atlanta, Georgia | <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">LinkedIn</a>';
+      } else if (viewName === 'projects') {
+        headerTitle.textContent = 'Projects & Games';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on</span>';
+      }
+      
+      // Reinitialize reveal masks for newly visible tiles
+      setTimeout(() => {
+        document.querySelectorAll('.profile-tile.reveal-enabled, .profile-tile').forEach(tile => {
+          if (!tile.dataset.revealInitialized && tile.querySelector('canvas.reveal-layer')) {
+            new RevealMask(tile);
+            tile.dataset.revealInitialized = 'true';
+          }
+        });
+      }, 100);
+    }
+    
+    // Navigation handlers
+    document.querySelectorAll('.nav-link[data-view]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchView(link.dataset.view);
+      });
+    });
+    
     // Reset breaking animation state on page load (fixes back navigation issue)
     function resetBreakingState() {
       document.body.classList.remove('breaking');
@@ -361,8 +575,9 @@
       - High-DPI aware
       - Respects prefers-reduced-motion (disables hover effect)
     */
+    let RevealMask; // Make available globally
     (() => {
-      class RevealMask {
+      RevealMask = class RevealMask {
         constructor(container) {
           this.container = container;
           this.canvas = container.querySelector('canvas.reveal-layer');
@@ -370,6 +585,9 @@
 
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
+          
+          // Set crossOrigin for canvas operations to work with deployed images
+          this.img.crossOrigin = "anonymous";
           
           // Handle base URL for deployments (GitHub Pages, etc.)
           // Get the base path from current location (handles /nicholas-nitsche-site/ or /)
@@ -397,6 +615,15 @@
 
           // Init
           this.img.onload = this.resize.bind(this);
+          this.img.onerror = () => {
+            // If crossOrigin fails, try without it
+            if (this.img.crossOrigin === "anonymous") {
+              this.img.crossOrigin = "";
+              this.img.src = imgSrc;
+            } else {
+              console.warn('Failed to load reveal image:', imgSrc);
+            }
+          };
           window.addEventListener('resize', this.onResize, { passive: true });
           this.container.addEventListener('mousemove', this.onMove);
           this.container.addEventListener('mouseenter', this.onEnter);
@@ -488,25 +715,20 @@
         }
       }
 
-      // Initialize all reveal-enabled sections
-      document.querySelectorAll('.reveal-enabled').forEach(el => new RevealMask(el));
-
-      // Projects dropdown (no inline handlers)
-      const dropdown = document.querySelector('.projects-dropdown');
-      if (dropdown) {
-        const list = document.getElementById('projects-list');
-        const arrow = document.getElementById('projects-arrow');
-        dropdown.addEventListener('click', () => {
-          const open = list.classList.toggle('open');
-          arrow.classList.toggle('open', open);
-          dropdown.setAttribute('aria-expanded', String(open));
-        });
-      }
+      // Initialize all reveal-enabled sections (both home and profile tiles)
+      document.querySelectorAll('.reveal-enabled, .profile-tile').forEach(el => {
+        if (el.querySelector('canvas.reveal-layer')) {
+          new RevealMask(el);
+        }
+      });
 
       // "Don't click me" button - trigger breaking animation then navigate to Three.js world
       const dont = document.getElementById('dont-click');
       if (dont) {
         dont.addEventListener('click', () => {
+          // Don't trigger if game overlay is active
+          if (gameOverlayActive) return;
+          
           // Trigger breaking animation
           triggerBreakingAnimation();
           
@@ -534,8 +756,10 @@
         // Apply random break-apart transformations to major elements
         const elementsToBreak = [
           document.querySelector('.container'),
+          document.querySelector('.tile-grid'),
           document.querySelector('header'),
           ...document.querySelectorAll('.experience-item'),
+          ...document.querySelectorAll('.profile-tile'),
           ...document.querySelectorAll('.summary-box'),
           ...document.querySelectorAll('.education-item'),
           ...document.querySelectorAll('.skills-section')
@@ -553,6 +777,115 @@
           element.style.setProperty('--break-rot', `${breakRot}deg`);
         });
       }
+
+      // Game Overlay System
+      const gameOverlay = document.getElementById('game-overlay');
+      const gameFrame = document.getElementById('game-frame');
+      const gameTitle = document.getElementById('game-title');
+      const gameLoading = document.getElementById('game-loading');
+      const closeGameBtn = document.getElementById('close-game-btn');
+      const floatingCta = document.querySelector('.floating-cta');
+      
+      let gameOverlayActive = false;
+
+      function openGame(gamePath, title) {
+        gameOverlayActive = true;
+        gameTitle.textContent = title || 'Game';
+        gameLoading.style.display = 'flex';
+        gameFrame.style.display = 'none';
+        
+        // Construct full game URL
+        const basePath = window.location.pathname.endsWith('/') 
+          ? window.location.pathname 
+          : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+        
+        let fullPath = gamePath;
+        if (gamePath.startsWith('/')) {
+          fullPath = basePath + gamePath.slice(1);
+        }
+        
+        // Add index.html if path ends with /
+        if (fullPath.endsWith('/')) {
+          fullPath += 'index.html';
+        }
+        
+        gameFrame.src = fullPath;
+        gameOverlay.classList.add('active');
+        
+        // Hide the "Don't Click Me" button when game is active
+        if (floatingCta) floatingCta.classList.add('hidden');
+        
+        // Prevent body scroll
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeGame() {
+        gameOverlayActive = false;
+        gameOverlay.classList.remove('active');
+        gameFrame.src = '';
+        
+        // Show the "Don't Click Me" button again
+        if (floatingCta) floatingCta.classList.remove('hidden');
+        
+        // Restore body scroll
+        document.body.style.overflow = '';
+      }
+
+      // Handle iframe load
+      if (gameFrame) {
+        gameFrame.addEventListener('load', () => {
+          if (gameFrame.src) {
+            gameLoading.style.display = 'none';
+            gameFrame.style.display = 'block';
+          }
+        });
+      }
+
+      // Listen for Unity Application.Quit() via postMessage
+      window.addEventListener('message', (event) => {
+        if (event.data === 'unity-quit' && gameOverlayActive) {
+          closeGame();
+        }
+      });
+
+      // Close button
+      if (closeGameBtn) {
+        closeGameBtn.addEventListener('click', closeGame);
+      }
+
+      // ESC key to close
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && gameOverlayActive) {
+          closeGame();
+        }
+      });
+
+      // Tile click handlers (for profile tiles)
+      document.querySelectorAll('.profile-tile').forEach(tile => {
+        tile.addEventListener('click', (e) => {
+          // Don't trigger tile action if clicking on external link
+          if (e.target.closest('.tile-external-link')) {
+            return;
+          }
+          
+          const type = tile.dataset.type;
+          
+          if (type === 'webgl-game') {
+            const gamePath = tile.dataset.gamePath;
+            const title = tile.dataset.gameTitle || tile.querySelector('h3')?.textContent || 'Game';
+            if (gamePath) {
+              openGame(gamePath, title);
+            } else {
+              alert('Game coming soon! The WebGL build has not been added yet.');
+            }
+          } else if (type === 'external-link' || type === 'showcase') {
+            const url = tile.dataset.url;
+            if (url) {
+              window.open(url, '_blank', 'noopener,noreferrer');
+            }
+          }
+        });
+      });
 
       // Ensure video plays (handle autoplay restrictions)
       const video = document.querySelector('.hero-video');

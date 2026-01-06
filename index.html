@@ -586,6 +586,9 @@
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
           
+          // Set crossOrigin for canvas operations to work with deployed images
+          this.img.crossOrigin = "anonymous";
+          
           // Handle base URL for deployments (GitHub Pages, etc.)
           // Get the base path from current location (handles /nicholas-nitsche-site/ or /)
           const basePath = window.location.pathname.endsWith('/') 
@@ -612,6 +615,15 @@
 
           // Init
           this.img.onload = this.resize.bind(this);
+          this.img.onerror = () => {
+            // If crossOrigin fails, try without it
+            if (this.img.crossOrigin === "anonymous") {
+              this.img.crossOrigin = "";
+              this.img.src = imgSrc;
+            } else {
+              console.warn('Failed to load reveal image:', imgSrc);
+            }
+          };
           window.addEventListener('resize', this.onResize, { passive: true });
           this.container.addEventListener('mousemove', this.onMove);
           this.container.addEventListener('mouseenter', this.onEnter);
