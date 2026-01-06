@@ -40,11 +40,7 @@
     .contact-info a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.7); transition: border-color 0.3s; }
     .contact-info a:hover { border-bottom-color: #fff; }
 
-    /* Navigation */
-    .site-nav { position: relative; z-index: 3; margin-bottom: 20px; }
-    .nav-link { display: inline-block; color: #fff; text-decoration: none; padding: 10px 24px; border: 2px solid rgba(255,255,255,0.7); border-radius: 8px; font-weight: 600; font-size: 1em; transition: all 0.3s; background: rgba(255,255,255,0.1); backdrop-filter: blur(4px); }
-    .nav-link:hover { background: rgba(255,255,255,0.25); border-color: #fff; transform: translateY(-2px); }
-    .nav-link.active { background: rgba(255,255,255,0.2); border-color: #fff; }
+
 
     /* Layout */
     .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
@@ -208,7 +204,7 @@
                       <br>
                       I have experience leading teams in Unreal Engine, working across sub teams, learning new tools on the fly, and programming in C#, C, Java, Python, and more langauges.
                       <br>
-                      I am a Georgia Tech computer science student happy to dive into software development, cybersecurity, AI related fields, and game development and programming.
+                      I'm happy to dive into software development, cybersecurity, AI related fields, and game development and programming.
                     </div>
             </section>
 
@@ -235,10 +231,6 @@
                     <div class="skill-category">
                         <span class="skill-label">Technical</span>
                         <div class="skill-content">Unity, C#, C++, Java, JavaScript/TypeScript, Python, SQL, R, Django, React, Perforce, Git, Unreal Engine 5, PyTorch</div>
-                    </div>
-                    <div class="skill-category">
-                        <span class="skill-label">Certifications</span>
-                        <div class="skill-content">CITI training</div>
                     </div>
                     <div class="skill-category">
                         <span class="skill-label">Interests</span>
@@ -355,7 +347,7 @@
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Temperance</h3>
-          <p class="tile-description">A game jam project exploring themes of balance and control. Click to play in browser.</p>
+          <p class="tile-description">A game jam project exploring themes of balance and control. Browser playable</p>
           <div class="tile-role">
             <span class="tile-role-label">About</span>
             <p>
@@ -366,7 +358,7 @@
         </div>
         <a href="https://inky90.itch.io/temperance" target="_blank" rel="noopener noreferrer" class="tile-external-link">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-          View on itch.io
+          itch.io
         </a>
       </div>
 
@@ -380,18 +372,18 @@
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>FreezeFramed</h3>
-          <p class="tile-description">Click to play this game in your browser.</p>
+          <p class="tile-description">A 2.5D game jam platformer using little big planet-like springjoint mechanics. Browser playable</p>
           <div class="tile-role">
             <span class="tile-role-label">About</span>
             <p>
-              2.5D Platformer. I worked on movement, enemy AI, UI, and integration of level management, UI, audio, and gameplay systems. 
+              2.5D Platformer. Worked on movement, enemy AI, UI, and integration of level management, UI, audio, and gameplay systems. 
               This was part of the 48 hour 2025 Georgia Tech Winter Game Jam! C#, Unity, Blender, Git
             </p>
           </div>
         </div>
         <a href="https://firefiames.itch.io/winterjamtest" target="_blank" rel="noopener noreferrer" class="tile-external-link">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-          View on itch.io
+          itch.io
         </a>
       </div>
 
@@ -533,7 +525,7 @@
         headerSubtitle.innerHTML = 'Atlanta, Georgia | <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">LinkedIn</a>';
       } else if (viewName === 'projects') {
         headerTitle.textContent = 'Projects & Games';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive showcases and playable experiences</span>';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on</span>';
       }
       
       // Reinitialize reveal masks for newly visible tiles
