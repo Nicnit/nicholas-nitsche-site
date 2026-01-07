@@ -672,6 +672,10 @@
           const h = canvas.height / this.dpr;
           ctx.clearRect(0, 0, w, h);
           if (!isHovering) return;
+          
+          // #region agent log
+          console.log('[RevealMask] Drawing:', this.imgSrc, 'canvas:', w, 'x', h);
+          // #endregion
 
           // Draw image with "cover" style (maintain aspect ratio, crop excess)
           ctx.globalCompositeOperation = 'source-over';
@@ -714,12 +718,19 @@
         }
 
         mouseEnter() {
-          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          // #region agent log
+          const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reducedMotion) {
+            console.warn('[RevealMask] Skipping hover - prefers-reduced-motion is enabled');
+            return;
+          }
+          // #endregion
           this.isHovering = true;
           this.canvas.style.opacity = '1';
           // #region agent log
+          console.log('[RevealMask] Hover:', this.imgSrc, 'ready:', this.img.complete, 'width:', this.img.naturalWidth);
           if (!this.img.complete || this.img.naturalWidth === 0) {
-            console.warn('[RevealMask] Hover but image not ready:', this.imgSrc, 'complete:', this.img.complete, 'width:', this.img.naturalWidth);
+            console.warn('[RevealMask] Hover but image not ready!');
           }
           // #endregion
           this.draw();
