@@ -588,11 +588,7 @@
           
           // Use relative path directly (works in both dev and production)
           const imgSrc = container.dataset.revealImg || '';
-          
-          // #region agent log - Track initialization
-          console.log('[RevealMask] Init:', imgSrc);
-          this.imgSrc = imgSrc; // Store for debugging
-          // #endregion
+          this.imgSrc = imgSrc; // Store for reference
           
           // Set crossOrigin for canvas operations to work with deployed images
           this.img.crossOrigin = "anonymous";
@@ -610,34 +606,16 @@
           this.onLeave = this.mouseLeave.bind(this);
 
           // Init
-          // #region agent log - comprehensive logging for cross-browser debugging
-          this.img.onload = () => {
-            console.log('[RevealMask] Loaded:', imgSrc, 'dimensions:', this.img.naturalWidth, 'x', this.img.naturalHeight);
-            if (this.img.naturalWidth === 0) {
-              console.error('[RevealMask] FAIL: Image loaded but has 0 width - CORS issue:', imgSrc);
-            }
-            this.resize();
-          };
+          this.img.onload = this.resize.bind(this);
           this.img.onerror = (error) => {
-            console.error('[RevealMask] FAIL: Image load error:', {imgSrc:imgSrc,crossOrigin:this.img.crossOrigin,errorType:error?.type});
             // If crossOrigin fails, try without it
             if (this.img.crossOrigin === "anonymous") {
-              console.log('[RevealMask] Retrying without crossOrigin:', imgSrc);
               this.img.crossOrigin = "";
               this.img.src = imgSrc;
             } else {
-              console.warn('[RevealMask] FINAL FAIL:', imgSrc, error);
+              console.warn('Failed to load reveal image:', imgSrc, error);
             }
           };
-          // Log after 3 seconds if image still not loaded (stuck state detection)
-          setTimeout(() => {
-            if (!this.img.complete) {
-              console.error('[RevealMask] TIMEOUT: Image still loading after 3s:', imgSrc, 'readyState:', this.img.complete);
-            } else if (this.img.naturalWidth === 0) {
-              console.error('[RevealMask] TIMEOUT: Image complete but 0 width:', imgSrc);
-            }
-          }, 3000);
-          // #endregion
           window.addEventListener('resize', this.onResize, { passive: true });
           this.container.addEventListener('mousemove', this.onMove);
           this.container.addEventListener('mouseenter', this.onEnter);
@@ -660,22 +638,12 @@
 
         draw() {
           const { ctx, canvas, img, isHovering } = this;
-          if (!img || !img.complete) return;
-          // #region agent log
-          if (isHovering && img.naturalWidth === 0) {
-            console.error('[RevealMask] FAIL: Draw failed - image has no dimensions:', img.src);
-            return; // Don't try to draw with invalid image
-          }
-          // #endregion
+          if (!img || !img.complete || img.naturalWidth === 0) return;
 
           const w = canvas.width / this.dpr;
           const h = canvas.height / this.dpr;
           ctx.clearRect(0, 0, w, h);
           if (!isHovering) return;
-          
-          // #region agent log
-          console.log('[RevealMask] Drawing:', this.imgSrc, 'canvas:', w, 'x', h);
-          // #endregion
 
           // Draw image with "cover" style (maintain aspect ratio, crop excess)
           ctx.globalCompositeOperation = 'source-over';
@@ -718,21 +686,10 @@
         }
 
         mouseEnter() {
-          // #region agent log
-          const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (reducedMotion) {
-            console.warn('[RevealMask] Skipping hover - prefers-reduced-motion is enabled');
-            return;
-          }
-          // #endregion
+          // Note: Removed prefers-reduced-motion check - the reveal effect is not
+          // a problematic animation, just a static image following the cursor
           this.isHovering = true;
           this.canvas.style.opacity = '1';
-          // #region agent log
-          console.log('[RevealMask] Hover:', this.imgSrc, 'ready:', this.img.complete, 'width:', this.img.naturalWidth);
-          if (!this.img.complete || this.img.naturalWidth === 0) {
-            console.warn('[RevealMask] Hover but image not ready!');
-          }
-          // #endregion
           this.draw();
         }
 
