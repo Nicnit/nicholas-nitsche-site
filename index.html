@@ -604,22 +604,17 @@
           this.onLeave = this.mouseLeave.bind(this);
 
           // Init
-          // #region agent log
+          // #region agent log - console only (no fetch to local server)
           this.img.onload = () => {
-            const logData = {imgSrc:imgSrc,naturalWidth:this.img.naturalWidth,naturalHeight:this.img.naturalHeight,complete:this.img.complete,crossOrigin:this.img.crossOrigin};
-            console.log('[RevealMask] Image loaded:', logData);
-            fetch('http://127.0.0.1:7242/ingest/f39905d1-23ed-4b7f-b70f-fa786a7083cf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:reveal-onload',message:'Image loaded',data:logData,timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
             if (this.img.naturalWidth === 0) {
-              console.error('[RevealMask] Image loaded but has 0 width - CORS issue likely:', imgSrc);
+              console.error('[RevealMask] FAIL: Image loaded but has 0 width - CORS issue:', imgSrc);
             }
             this.resize();
           };
           // #endregion
           this.img.onerror = (error) => {
             // #region agent log
-            const logData = {imgSrc:imgSrc,crossOrigin:this.img.crossOrigin,errorType:error?.type};
-            console.error('[RevealMask] Image load error:', logData);
-            fetch('http://127.0.0.1:7242/ingest/f39905d1-23ed-4b7f-b70f-fa786a7083cf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:reveal-onerror',message:'Image load error',data:logData,timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
+            console.error('[RevealMask] FAIL: Image load error:', {imgSrc:imgSrc,crossOrigin:this.img.crossOrigin,errorType:error?.type});
             // #endregion
             // If crossOrigin fails, try without it
             if (this.img.crossOrigin === "anonymous") {
@@ -627,7 +622,7 @@
               this.img.crossOrigin = "";
               this.img.src = imgSrc;
             } else {
-              console.warn('Failed to load reveal image:', imgSrc, error);
+              console.warn('[RevealMask] FINAL FAIL:', imgSrc, error);
             }
           };
           window.addEventListener('resize', this.onResize, { passive: true });
@@ -655,8 +650,7 @@
           if (!img || !img.complete) return;
           // #region agent log
           if (isHovering && img.naturalWidth === 0) {
-            console.error('[RevealMask] Draw failed - image has no dimensions:', img.src);
-            fetch('http://127.0.0.1:7242/ingest/f39905d1-23ed-4b7f-b70f-fa786a7083cf',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:reveal-draw-fail',message:'Draw called but image has no dimensions',data:{imgSrc:img.src,naturalWidth:img.naturalWidth,complete:img.complete},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'C'})}).catch(()=>{});
+            console.error('[RevealMask] FAIL: Draw failed - image has no dimensions:', img.src);
             return; // Don't try to draw with invalid image
           }
           // #endregion
