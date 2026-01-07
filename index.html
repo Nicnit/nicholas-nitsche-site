@@ -586,11 +586,17 @@
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
           
+          // Use relative path directly (works in both dev and production)
+          const imgSrc = container.dataset.revealImg || '';
+          
+          // #region agent log - Track initialization
+          console.log('[RevealMask] Init:', imgSrc);
+          this.imgSrc = imgSrc; // Store for debugging
+          // #endregion
+          
           // Set crossOrigin for canvas operations to work with deployed images
           this.img.crossOrigin = "anonymous";
           
-          // Use relative path directly (works in both dev and production)
-          const imgSrc = container.dataset.revealImg || '';
           this.img.src = imgSrc;
           
           this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.4;
@@ -604,18 +610,16 @@
           this.onLeave = this.mouseLeave.bind(this);
 
           // Init
-          // #region agent log - console only (no fetch to local server)
+          // #region agent log - comprehensive logging for cross-browser debugging
           this.img.onload = () => {
+            console.log('[RevealMask] Loaded:', imgSrc, 'dimensions:', this.img.naturalWidth, 'x', this.img.naturalHeight);
             if (this.img.naturalWidth === 0) {
               console.error('[RevealMask] FAIL: Image loaded but has 0 width - CORS issue:', imgSrc);
             }
             this.resize();
           };
-          // #endregion
           this.img.onerror = (error) => {
-            // #region agent log
             console.error('[RevealMask] FAIL: Image load error:', {imgSrc:imgSrc,crossOrigin:this.img.crossOrigin,errorType:error?.type});
-            // #endregion
             // If crossOrigin fails, try without it
             if (this.img.crossOrigin === "anonymous") {
               console.log('[RevealMask] Retrying without crossOrigin:', imgSrc);
@@ -625,6 +629,15 @@
               console.warn('[RevealMask] FINAL FAIL:', imgSrc, error);
             }
           };
+          // Log after 3 seconds if image still not loaded (stuck state detection)
+          setTimeout(() => {
+            if (!this.img.complete) {
+              console.error('[RevealMask] TIMEOUT: Image still loading after 3s:', imgSrc, 'readyState:', this.img.complete);
+            } else if (this.img.naturalWidth === 0) {
+              console.error('[RevealMask] TIMEOUT: Image complete but 0 width:', imgSrc);
+            }
+          }, 3000);
+          // #endregion
           window.addEventListener('resize', this.onResize, { passive: true });
           this.container.addEventListener('mousemove', this.onMove);
           this.container.addEventListener('mouseenter', this.onEnter);
@@ -704,6 +717,11 @@
           if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           this.isHovering = true;
           this.canvas.style.opacity = '1';
+          // #region agent log
+          if (!this.img.complete || this.img.naturalWidth === 0) {
+            console.warn('[RevealMask] Hover but image not ready:', this.imgSrc, 'complete:', this.img.complete, 'width:', this.img.naturalWidth);
+          }
+          // #endregion
           this.draw();
         }
 
