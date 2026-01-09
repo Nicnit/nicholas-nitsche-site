@@ -202,7 +202,7 @@
                     <p>
                       I enjoy programming tools and games, working with teams and across subteams, and gaining development experience.
                       <br>
-                      I have experience leading teams in Unreal Engine, working across sub teams, learning new tools on the fly, and programming in C#, C, Java, Python, and more languages.
+                      I have experience leading teams in Unreal Engine, developing in Unity, working across sub teams, learning new tools on the fly, and programming in C#, C, Java, Python, and more languages.
                       <br>
                       I'm happy to dive into software development, cybersecurity, AI related fields, and game development and programming.
                     </div>
@@ -323,12 +323,12 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://www.gtvgdev.com/games-archive/bonbon"
-           data-reveal-img="/Media/BonBonFire.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/BonBonFire.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Bonbon</h3>
-          <p class="tile-description">Medium/large team project, created 3D assets.</p>
+          <p class="tile-description">Medium/large GT VGDev team project, created assets.</p>
           <div class="tile-role">
             <span class="tile-role-label">About</span>
             <p>Worked under art subteam creating 3D assets. Blender, Unity, Kanban</p>
@@ -342,8 +342,8 @@
            data-type="webgl-game" 
            data-game-path="/games/Temperance/"
            data-game-title="Temperance"
-           data-reveal-img="/Media/Temperance.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/Temperance.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Temperance</h3>
@@ -367,8 +367,8 @@
            data-type="webgl-game" 
            data-game-path="/games/FreezeFramed/"
            data-game-title="FreezeFramed"
-           data-reveal-img="/Media/FreezeFramed.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/FreezeFramed.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>FreezeFramed</h3>
@@ -391,12 +391,12 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://www.gtvgdev.com/games-archive/hadopelagic"
-           data-reveal-img="/Media/Hadopelagic.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/Hadopelagic.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Hadopelagic</h3>
-          <p class="tile-description">VR rhythm-based action game for VGDev. Programmed player mechanics and enemy interactions using C# in Unity.</p>
+          <p class="tile-description">VR rhythm-based action game for GT VGDev. Programmed player mechanics and enemy interactions using C# in Unity.</p>
           <div class="tile-role">
             <span class="tile-role-label">About</span>
             <p>
@@ -416,8 +416,8 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://github.com/Nicnit/Counterfactuals-Generator-Analyzer"
-           data-reveal-img="/Media/CounterfactualAnalysisCode.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/CounterfactualAnalysisCode.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Counterfactuals Generator and Analyzer</h3>
@@ -425,8 +425,8 @@
           <div class="tile-role">
             <span class="tile-role-label">About</span>
             <p>
-              A counterfactual analsysis generator meant for an air quality project, now generalized it. It uses 
-              time series inputs and compares the real data against the counterfactual data to determine reasonability of the real data.
+              A counterfactual analsysis generator originally for an air quality project, now generalized. It uses 
+              time series inputs and compares real data against generated counterfactual data to determine reasonability of the real data during an event's duration.
               Python, pandas, numpy, matplot, git
             </p>
           </div>
@@ -437,8 +437,8 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://lmcfilms.lmc.gatech.edu/cineinnovate-studios-vip/"
-           data-reveal-img="/Media/CineRoomFlipped.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/CineRoomFlipped.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>CinéInnovate Studios</h3>
@@ -458,8 +458,8 @@
       <div class="profile-tile" 
            data-type="showcase"
            data-url="https://patriamstudios.com/"
-           data-reveal-img="/Media/Thenithria.png"
-           data-reveal-radius="0.5">
+           data-reveal-img="Media/Thenithria.png"
+           data-reveal-radius="0.65">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Patriam Studios</h3>
@@ -525,7 +525,7 @@
         headerSubtitle.innerHTML = 'Atlanta, Georgia | <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">LinkedIn</a>';
       } else if (viewName === 'projects') {
         headerTitle.textContent = 'Projects & Games';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on</span>';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on. Still updating</span>';
       }
       
       // Reinitialize reveal masks for newly visible tiles
@@ -609,7 +609,7 @@
           
           this.img.src = imgSrc;
           
-          this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.4;
+          this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.5;
           this.mouseX = -999; this.mouseY = -999; this.isHovering = false;
           this.dpr = Math.max(1, window.devicePixelRatio || 1);
 
