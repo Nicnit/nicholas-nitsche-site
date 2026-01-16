@@ -135,7 +135,8 @@
     body.breaking .education-item,
     body.breaking .skills-section,
     body.breaking .blurb-card,
-    body.breaking .aboutme-intro {
+    body.breaking .aboutme-bio,
+    body.breaking .aboutme-spotify {
       animation: breakApart 2s ease-in forwards;
     }
 
@@ -178,17 +179,10 @@
       max-width: 1100px;
       margin: 0 auto;
       padding: 40px 20px 60px;
-    }
-
-    .aboutme-intro {
       display: grid;
-      grid-template-columns: 160px 1fr minmax(280px, 400px);
+      grid-template-columns: 160px 1fr minmax(280px, 380px);
       gap: 30px;
       align-items: start;
-      margin-bottom: 50px;
-      padding: 30px;
-      background: var(--light);
-      border-radius: 12px;
     }
 
     .aboutme-headshot {
@@ -207,8 +201,16 @@
       object-fit: cover;
     }
 
+    .aboutme-main {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
     .aboutme-bio {
-      padding-top: 10px;
+      background: var(--light);
+      padding: 25px;
+      border-radius: 12px;
     }
 
     .aboutme-bio h2 {
@@ -233,6 +235,8 @@
       padding: 15px;
       border-radius: 10px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      position: sticky;
+      top: 20px;
     }
 
     .spotify-label {
@@ -255,6 +259,52 @@
       margin-top: 10px;
       margin-bottom: 0;
       font-style: italic;
+    }
+
+    .highlighted-tracks {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-subtle, #e2e8f0);
+    }
+
+    .highlighted-tracks h6 {
+      font-size: 0.8em;
+      font-weight: 600;
+      color: var(--brand-1);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .track-item {
+      margin-bottom: 8px;
+    }
+
+    .track-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .track-description {
+      font-size: 0.75em;
+      color: var(--muted-text);
+      margin: 2px 0 6px 0;
+      line-height: 1.3;
+      font-style: italic;
+    }
+
+    .highlighted-tracks p {
+      font-size: 0.75em;
+      color: var(--muted-text);
+      margin: 2px 0 6px 0;
+      line-height: 1.3;
+    }
+
+    .highlighted-tracks small {
+      display: block;
+      font-size: .8em;
+      color: var(--muted-text);
+      margin: 2px 0 4px 0;
+      line-height: 1.2;
     }
 
     .blurbs-section h2 {
@@ -306,23 +356,23 @@
     }
 
     @media (max-width: 968px) {
-      .aboutme-intro {
+      .aboutme-container {
         grid-template-columns: 140px 1fr;
         grid-template-rows: auto auto;
       }
 
       .aboutme-spotify {
         grid-column: 1 / -1;
+        position: static;
       }
     }
 
     @media (max-width: 768px) {
-      .aboutme-intro {
+      .aboutme-container {
         grid-template-columns: 1fr;
         justify-items: center;
         text-align: center;
         gap: 25px;
-        padding: 25px;
       }
 
       .aboutme-headshot {
@@ -330,8 +380,8 @@
         height: 140px;
       }
 
-      .aboutme-bio {
-        padding-top: 0;
+      .aboutme-main {
+        width: 100%;
       }
 
       .aboutme-bio h2 {
@@ -340,11 +390,13 @@
 
       .aboutme-spotify {
         width: 100%;
-        max-width: 320px;
+        max-width: 400px;
+        position: static;
       }
 
       .blurb-card {
         padding: 20px;
+        text-align: left;
       }
     }
     </style>
@@ -657,19 +709,40 @@
     <!-- About Me View -->
     <div class="page-view" id="aboutme-view">
       <div class="aboutme-container">
-        <!-- Intro Section -->
-        <div class="aboutme-intro">
-          <div class="aboutme-headshot">
-            <img src="Media/headshot.jpg" alt="Nicholas Nitsche" />
-          </div>
+        <!-- Left Column: Headshot -->
+        <div class="aboutme-headshot">
+          <img src="Media/headshot.jpg" alt="Nicholas Nitsche" />
+        </div>
+
+        <!-- Middle Column: Bio + Blurbs -->
+        <div class="aboutme-main">
           <div class="aboutme-bio">
             <h2>I'm Nicholas Nitsche</h2>
             <p>
               I use this space to write tidbits I find interesting and would like to share.
             </p>
           </div>
-          <div class="aboutme-spotify">
-            <span class="spotify-label">Work Playlist</span>
+
+          <!-- Blurbs Section (moved here) -->
+          <div class="blurbs-section">
+            <article class="blurb-card">
+              <h3>Sample Entry with Image</h3>
+              <div class="blurb-body">
+                <p>
+                  The first blurb! Will copy and paste its template for future blurbs. Even has an image!
+                </p>
+                <img src="Media/BonBonFire.png" alt="FreezeFramed game screenshot" class="blurb-image" />
+                <p>
+                  This is from BonBon, which you can see in the Projects page
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Right Column: Spotify -->
+        <div class="aboutme-spotify">
+            <h5>Work Playlist</h5>
             <iframe 
               style="border-radius:12px" 
               src="https://open.spotify.com/embed/playlist/5gOMFFnVXbACvOVzWorD5S?utm_source=generator&theme=0" 
@@ -680,27 +753,77 @@
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
               loading="lazy">
             </iframe>
-            <p class="spotify-description">What I listen to while coding</p>
-          </div>
-        </div>
 
-        <!-- Blurbs Section -->
-        <div class="blurbs-section">
+            <div class="highlighted-tracks">
+              
+              <!-- Aquarium -->
+              <div class="track-item">
+                <iframe 
+                  style="border-radius:12px" 
+                  src="https://open.spotify.com/embed/track/4ZOv9mx6Lz7RRaBFi5UNaE?utm_source=generator&theme=0" 
+                  width="100%" 
+                  height="80" 
+                  frameBorder="0" 
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                  loading="lazy">
+                </iframe>
+              </div>
+              
+              <!-- Journeyman -->
+              <small>Big fan of this</small>
+              <div class="track-item">
+                <iframe 
+                  style="border-radius:12px" 
+                  src="https://open.spotify.com/embed/track/57a5uqMuArBUc58Drbhh1q?utm_source=generator&theme=0" 
+                  width="100%" 
+                  height="80" 
+                  frameBorder="0" 
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                  loading="lazy">
+                </iframe>
+              </div>
 
-          <!-- Example blurb with image -->
-          <article class="blurb-card">
-            <h3>Sample Entry with Image</h3>
-            <div class="blurb-body">
-              <p>
-                The first blurb! Will copy and paste its template for future blurbs. Even has an image!
-              </p>
-              <img src="Media/BonBonFire.png" alt="FreezeFramed game screenshot" class="blurb-image" />
-              <p>
-                This is from BonBon, which you can see in the Projects page
-              </p>
+              <!-- Simulation Swarm -->
+               <small>Love Adrienne Lenker's songs album (yes it is called that) and Big Thief's Dragon New Warm Mountain I Believe In You (also called that) </small>
+              <div class="track-item">
+                <iframe 
+                  style="border-radius:12px" 
+                  src="https://open.spotify.com/embed/track/2FwDApgXk91kXvqy2oB7dz?utm_source=generator&theme=0" 
+                  width="100%" 
+                  height="80" 
+                  frameBorder="0" 
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                  loading="lazy">
+                </iframe>
+              </div>
+
+              <!-- Those Days -->
+              <div class="track-item">
+                <iframe 
+                  style="border-radius:12px" 
+                  src="https://open.spotify.com/embed/track/42yFErprYYtoYtzVdkNNAg?utm_source=generator&theme=0" 
+                  width="100%" 
+                  height="80" 
+                  frameBorder="0" 
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                  loading="lazy">
+                </iframe>
+              </div>
+
+              <!-- Reverse Teardrops -->
+              <div class="track-item">
+                <iframe 
+                  style="border-radius:12px" 
+                  src="https://open.spotify.com/embed/track/2VXJgQlfu0tsFcwvsELDSg?utm_source=generator&theme=0" 
+                  width="100%" 
+                  height="80" 
+                  frameBorder="0" 
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                  loading="lazy">
+                </iframe>
+              </div>
             </div>
-          </article>
-
+          </div>
         </div>
       </div>
     </div>
@@ -1007,7 +1130,8 @@
           ...document.querySelectorAll('.education-item'),
           ...document.querySelectorAll('.skills-section'),
           ...document.querySelectorAll('.blurb-card'),
-          ...document.querySelectorAll('.aboutme-intro')
+          ...document.querySelectorAll('.aboutme-bio'),
+          ...document.querySelectorAll('.aboutme-spotify')
         ].filter(el => el !== null);
         
         elementsToBreak.forEach(element => {
