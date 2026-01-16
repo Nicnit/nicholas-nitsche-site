@@ -346,6 +346,17 @@
       margin-bottom: 0;
     }
 
+    .blurb-body a {
+      color: var(--brand-1);
+      text-decoration: none;
+      border-bottom: 1px solid var(--brand-2);
+      transition: border-color 0.2s;
+    }
+
+    .blurb-body a:hover {
+      border-bottom-color: var(--brand-1);
+    }
+
     .blurb-image {
       width: 100%;
       max-width: 600px;
@@ -549,6 +560,27 @@
         <h2>Games</h2>
       </div>
 
+      <!-- Showcase Tile - Three, Two, One...Draw! -->
+      <div class="profile-tile" 
+           data-type="showcase"
+           data-url="https://moonwitchexe.itch.io/three-two-onedraw"
+           data-reveal-img="Media/321Cover.png"
+           data-reveal-radius="0.65">
+        <canvas class="reveal-layer"></canvas>
+        <div class="tile-content">
+          <h3>Three, Two, One...Draw!</h3>
+          <p class="tile-description">A GT VGDev project with real time western styled card combat.</p>
+          <div class="tile-role">
+            <span class="tile-role-label">About</span>
+            <p>Programmed cards and card functions, designed cards. Unity, C#, Git</p>
+          </div>
+        </div>
+        <a href="https://moonwitchexe.itch.io/three-two-onedraw" target="_blank" rel="noopener noreferrer" class="tile-external-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          itch.io
+        </a>
+      </div>
+
       <!-- Showcase Tile - Bonbon -->
       <div class="profile-tile" 
            data-type="showcase"
@@ -719,14 +751,49 @@
           <div class="aboutme-bio">
             <h2>I'm Nicholas Nitsche</h2>
             <p>
-              I use this space to write tidbits I find interesting and would like to share.
+              I write stuff here for the sake of having somewhere to write things.
             </p>
           </div>
 
           <!-- Blurbs Section (moved here) -->
+
+
           <div class="blurbs-section">
             <article class="blurb-card">
-              <h3>Sample Entry with Image</h3>
+              <h3>Magic the Gathering</h3>
+              <div class="blurb-body">
+                <p>
+                  I play some MTG. Mostly Standard but I also play Commander. I've been considering Premodern and Pauper as well.
+                </p>
+                <p>
+                  The commander I mostly play is Pramikon, whose decklist  I don't have on moxfield.
+                  I also play a powered down Tameshi deck, which you can see
+                  <a href="https://moxfield.com/decks/niBlR3t6KEOaOpmp8F1cuA" target="_blank" rel="noopener noreferrer"> here </a>. 
+                  It aims to win through infinite landfall triggers with a landfall payoff. It can also mess around with lands a lot, 
+                  bouncing back almost all your lands and still ending the turn with more lands than you started with.
+                </p>
+                <p>
+                  I also have a mono black suicide voltron deck <a href="https://moxfield.com/decks/0NBjq1EZQEyfIZE3edUhIg" target="_blank" rel="noopener noreferrer">here. </a>
+                  It aims to deal combat damage with Nashi to get a mini Etali style effect. It's what I play when I want to win or lose ASAP.
+                </p>
+                <p>
+                  I've also made some reserve list commanders as a deckbuilding challenge. <a href="https://moxfield.com/decks/zA-IP42fpEOcFjphjB93PA" target="_blank" rel="noopener noreferrer">Ertai</a> aims to hold up mana for 
+                  politics more so than actually countering spells. You then play your cards at instant speed on your last opponent's endstep.
+                  Most of the cards are therefore instants or have flash.
+                </p>
+                <p>
+                  The other reserve list commander is <a href="https://moxfield.com/decks/8w9UupZFTUqRIuUDh8PgiA" target="_blank" rel="noopener noreferrer">Jacques le Vert</a>.
+                  It is a naya self damage deck that uses Jacque's toughness boosting ability to allow more damage for cards 
+                  like hornet's nest, before winning through a toughness damage enabler and strong boardstate. The reserve list 
+                  commander decks are definitely more of a novelty than real decks. 
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card">
+              <h3>First Blurb, Template</h3>
               <div class="blurb-body">
                 <p>
                   The first blurb! Will copy and paste its template for future blurbs. Even has an image!
@@ -742,7 +809,7 @@
 
         <!-- Right Column: Spotify -->
         <div class="aboutme-spotify">
-            <h5>Work Playlist</h5>
+            <h5>My Work Playlist</h5>
             <iframe 
               style="border-radius:12px" 
               src="https://open.spotify.com/embed/playlist/5gOMFFnVXbACvOVzWorD5S?utm_source=generator&theme=0" 
@@ -755,8 +822,10 @@
             </iframe>
 
             <div class="highlighted-tracks">
+              <h5>Some songs I like more than others</h5>
               
               <!-- Aquarium -->
+               <small>Email me if you know more songs like this</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
@@ -798,6 +867,7 @@
               </div>
 
               <!-- Those Days -->
+               <small>Groovy</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
@@ -811,6 +881,7 @@
               </div>
 
               <!-- Reverse Teardrops -->
+               <small>Check out the artist!</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
@@ -880,7 +951,7 @@
         headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on. Still updating</span>';
       } else if (viewName === 'aboutme') {
         headerTitle.textContent = 'Personal';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Place for thoughts</span>';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Tidbits</span>';
       }
       
       // Reinitialize reveal masks for newly visible tiles
