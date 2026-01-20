@@ -191,7 +191,7 @@
       height: 160px;
       border-radius: 50%;
       overflow: hidden;
-      border: 4px solid var(--brand-1);
+      border: 2px solid var(--brand-1);
       box-shadow: 0 4px 12px rgba(44, 82, 130, 0.2);
     }
 
@@ -743,7 +743,7 @@
       <div class="aboutme-container">
         <!-- Left Column: Headshot -->
         <div class="aboutme-headshot">
-          <img src="Media/headshot.jpg" alt="Nicholas Nitsche" />
+          <img src="Media/berlinheadshot.jpg" alt="Nicholas Nitsche" />
         </div>
 
         <!-- Middle Column: Bio + Blurbs -->
@@ -1171,6 +1171,15 @@
 
         mouseEnter() {
           if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          
+          // Check if canvas needs resizing (was initialized when element was hidden)
+          const rect = this.container.getBoundingClientRect();
+          const currentW = Math.floor(rect.width);
+          const canvasW = this.canvas.width / this.dpr;
+          if (currentW > 1 && (canvasW <= 1 || Math.abs(canvasW - currentW) > 5)) {
+            this.resize();
+          }
+          
           this.isHovering = true;
           this.canvas.style.opacity = '1';
           this.draw();
