@@ -556,8 +556,8 @@
     <div class="page-view" id="projects-view">
     <div class="tile-grid">
       <!-- Games Section -->
-      <div class="section-header">
-        <h2>Games</h2>
+      <div class="section-header" id="section-games">
+        <h2>Games - Invite me to a Jam!</h2>
       </div>
 
       <!-- Showcase Tile - Three, Two, One...Draw! -->
@@ -670,7 +670,7 @@
       </div>
 
       <!-- Projects Section -->
-      <div class="section-header">
+      <div class="section-header" id="section-projects">
         <h2>Projects</h2>
       </div>
 
@@ -758,7 +758,7 @@
           <!-- Blurbs Section (moved here) -->
 
           <div class="blurbs-section">
-            <article class="blurb-card">
+            <article class="blurb-card" id="blurb-x86">
               <h3>x86 Assembly (Intel)</h3>
               <div class="blurb-body">
                 <p>
@@ -769,7 +769,7 @@
           </div>
 
           <div class="blurbs-section">
-            <article class="blurb-card">
+            <article class="blurb-card" id="blurb-worm-ouroborous">
               <h3>The Worm Ouroborous by E. R. Eddison</h3>
               <div class="blurb-body">
                 <p>
@@ -783,7 +783,7 @@
           </div>
 
           <div class="blurbs-section">
-            <article class="blurb-card">
+            <article class="blurb-card" id="blurb-obsidian">
               <h3>Obsidian</h3>
               <div class="blurb-body">
                 <p>
@@ -799,7 +799,7 @@
           </div>
 
           <div class="blurbs-section">
-            <article class="blurb-card">
+            <article class="blurb-card" id="blurb-mtg">
               <h3>Magic the Gathering</h3>
               <div class="blurb-body">
                 <p>
@@ -832,7 +832,7 @@
           </div>
 
           <div class="blurbs-section">
-            <article class="blurb-card">
+            <article class="blurb-card" id="blurb-template">
               <h3>First Blurb, Template</h3>
               <div class="blurb-body">
                 <p>
@@ -959,7 +959,7 @@
   </div>
     
     <script>
-    function switchView(viewName) {
+    function switchView(viewName, skipHashUpdate = false) {
       document.querySelectorAll('.page-view').forEach(view => {
         view.classList.remove('active');
       });
@@ -997,6 +997,10 @@
           }
         });
       }, 100);
+      
+      if (!skipHashUpdate) {
+        history.replaceState(null, '', '#' + viewName);
+      }
     }
     
     document.querySelectorAll('.nav-link[data-view]').forEach(link => {
@@ -1021,6 +1025,129 @@
         resetBreakingState();
       }
     });
+
+    let isScrollUpdatingHash = false;
+    let scrollHashTimeout = null;
+
+    function handleInitialHash() {
+      const hash = window.location.hash.slice(1);
+      if (!hash) return;
+      
+      const views = ['home', 'projects', 'aboutme'];
+      if (views.includes(hash)) {
+        switchView(hash, true);
+        return;
+      }
+      
+      for (const view of views) {
+        if (hash.startsWith(view + '-')) {
+          switchView(view, true);
+          const suffix = hash.slice(view.length + 1);
+          let sectionId;
+          if (view === 'aboutme') sectionId = 'blurb-' + suffix;
+          else if (view === 'projects') sectionId = 'section-' + suffix;
+          
+          if (sectionId) {
+            isScrollUpdatingHash = true;
+            setTimeout(() => {
+              document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+              setTimeout(() => { isScrollUpdatingHash = false; }, 500);
+            }, 100);
+          }
+          return;
+        }
+      }
+      
+      const element = document.getElementById(hash);
+      if (element) {
+        const parentView = element.closest('.page-view');
+        if (parentView) {
+          const viewName = parentView.id.replace('-view', '');
+          switchView(viewName, true);
+          isScrollUpdatingHash = true;
+          setTimeout(() => {
+            element.scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => { isScrollUpdatingHash = false; }, 500);
+          }, 100);
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', handleInitialHash);
+    window.addEventListener('hashchange', handleInitialHash);
+
+    function setupScrollHashTracking() {
+      const aboutmeBlurbs = document.querySelectorAll('#aboutme-view .blurb-card[id]');
+      const projectsSections = document.querySelectorAll('#projects-view .section-header[id]');
+      
+      const observerOptions = {
+        root: null,
+        rootMargin: '-10% 0px -60% 0px',
+        threshold: 0
+      };
+      
+      let visibleElements = new Map();
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) visibleElements.set(entry.target.id, entry.target);
+          else visibleElements.delete(entry.target.id);
+        });
+        
+        clearTimeout(scrollHashTimeout);
+        scrollHashTimeout = setTimeout(() => updateHashFromScroll(visibleElements), 100);
+      }, observerOptions);
+      
+      aboutmeBlurbs.forEach(el => observer.observe(el));
+      projectsSections.forEach(el => observer.observe(el));
+    }
+    
+    function updateHashFromScroll(visibleElements) {
+      if (isScrollUpdatingHash) return;
+      
+      const activeView = document.querySelector('.page-view.active');
+      if (!activeView) return;
+      
+      const viewName = activeView.id.replace('-view', '');
+      let topmostElement = null;
+      let topmostTop = Infinity;
+      
+      visibleElements.forEach((el, id) => {
+        if (el.closest('.page-view.active')) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < topmostTop && rect.top > -rect.height / 2) {
+            topmostTop = rect.top;
+            topmostElement = el;
+          }
+        }
+      });
+      
+      let newHash;
+      if (topmostElement) {
+        const elementId = topmostElement.id;
+        if (viewName === 'aboutme' && elementId.startsWith('blurb-')) {
+          newHash = 'aboutme-' + elementId.replace('blurb-', '');
+        } else if (viewName === 'projects' && elementId.startsWith('section-')) {
+          newHash = 'projects-' + elementId.replace('section-', '');
+        } else {
+          newHash = viewName;
+        }
+      } else {
+        newHash = viewName;
+      }
+      
+      if (newHash && window.location.hash !== '#' + newHash) {
+        history.replaceState(null, '', '#' + newHash);
+      }
+    }
+    
+    document.addEventListener('DOMContentLoaded', setupScrollHashTracking);
+    
+    const originalSwitchView = switchView;
+    switchView = function(viewName, skipHashUpdate = false) {
+      originalSwitchView(viewName, skipHashUpdate);
+      setTimeout(() => { isScrollUpdatingHash = false; }, 200);
+    };
 
     let RevealMask;
     (() => {
