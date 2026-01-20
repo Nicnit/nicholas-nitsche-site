@@ -61,7 +61,7 @@
     .experience-item { display: block; margin-bottom: 40px; padding: 25px; background: var(--light); border-radius: 10px; transition: border-color 0.3s; position: relative; overflow: hidden; border: 2px solid transparent; }
     .experience-item:hover { border-color: var(--brand-1); }
 
-    /* Unify previous has-reveal / split-background variants into one */
+    /* Reveal card variants */
     .experience-item.reveal-enabled { cursor: default; }
     .experience-item.reveal-enabled .experience-content { position: relative; }
     .experience-item.reveal-enabled .experience-content h3,
@@ -76,7 +76,7 @@
     .experience-content p { margin-bottom: 10px; }
     .experience-content ul { list-style: none; padding-left: 0; }
 
-    /* Reveal canvas (single class for all sections) */
+    /* Reveal canvas */
     .reveal-layer { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 5; transition: opacity 0.3s; }
 
     /* Skills */
@@ -959,20 +959,16 @@
   </div>
     
     <script>
-    // Page View Switching
     function switchView(viewName) {
-      // Hide all views
       document.querySelectorAll('.page-view').forEach(view => {
         view.classList.remove('active');
       });
       
-      // Show selected view
       const targetView = document.getElementById(viewName + '-view');
       if (targetView) {
         targetView.classList.add('active');
       }
       
-      // Update navigation
       document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
         if (link.dataset.view === viewName) {
@@ -980,7 +976,6 @@
         }
       });
       
-      // Update header
       const headerTitle = document.getElementById('header-title');
       const headerSubtitle = document.getElementById('header-subtitle');
       if (viewName === 'home') {
@@ -994,7 +989,6 @@
         headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Tidbits</span>';
       }
       
-      // Reinitialize reveal masks for newly visible tiles
       setTimeout(() => {
         document.querySelectorAll('.profile-tile.reveal-enabled, .profile-tile').forEach(tile => {
           if (!tile.dataset.revealInitialized && tile.querySelector('canvas.reveal-layer')) {
@@ -1005,7 +999,6 @@
       }, 100);
     }
     
-    // Navigation handlers
     document.querySelectorAll('.nav-link[data-view]').forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -1013,35 +1006,23 @@
       });
     });
     
-    // Reset breaking animation state on page load (fixes back navigation issue)
     function resetBreakingState() {
       document.body.classList.remove('breaking');
       document.querySelectorAll('.breaking-overlay').forEach(el => el.remove());
-      // Reset any inline break animation styles
       document.querySelectorAll('[style*="--break"]').forEach(el => {
         el.style.removeProperty('--break-x');
         el.style.removeProperty('--break-y');
         el.style.removeProperty('--break-rot');
       });
     }
-    // Run immediately
     resetBreakingState();
-    // Also run when page is restored from bfcache (back/forward navigation)
     window.addEventListener('pageshow', function(event) {
       if (event.persisted) {
         resetBreakingState();
       }
     });
 
-    /*
-      DRY Reveal Mask (Canvas) implementation
-      - One class powers all instances via data attributes:
-        data-reveal-img: image source to reveal
-        data-reveal-radius: optional radial gradient radius factor (0..1), default 0.4
-      - High-DPI aware
-      - Respects prefers-reduced-motion (disables hover effect)
-    */
-    let RevealMask; // Make available globally
+    let RevealMask;
     (() => {
       RevealMask = class RevealMask {
         constructor(container) {
@@ -1051,24 +1032,17 @@
 
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
-          
-          // Set crossOrigin for canvas operations to work with deployed images
           this.img.crossOrigin = "anonymous";
           
-          // Handle base URL for deployments (GitHub Pages, etc.)
-          // Get the base path from current location (handles /nicholas-nitsche-site/ or /)
           const basePath = window.location.pathname.endsWith('/') 
             ? window.location.pathname 
             : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
           
-          // Resolve image path relative to base
           let imgSrc = container.dataset.revealImg || '';
           if (imgSrc.startsWith('/')) {
-            // Convert absolute path to be relative to current base
             imgSrc = basePath + imgSrc.slice(1);
           }
           
-          // Add cache busting to prevent browser extension issues
           const timestamp = Date.now();
           const separator = imgSrc.includes('?') ? '&' : '?';
           imgSrc = imgSrc + separator + '_v=' + timestamp;
@@ -1079,25 +1053,16 @@
           this.mouseX = -999; this.mouseY = -999; this.isHovering = false;
           this.dpr = Math.max(1, window.devicePixelRatio || 1);
 
-          // Bindings
           this.onResize = this.resize.bind(this);
           this.onMove = this.mouseMove.bind(this);
           this.onEnter = this.mouseEnter.bind(this);
           this.onLeave = this.mouseLeave.bind(this);
 
-          // Init
           this.img.onload = this.resize.bind(this);
           this.img.onerror = (error) => {
-            // If crossOrigin fails, try without it
             if (this.img.crossOrigin === "anonymous") {
               this.img.crossOrigin = "";
               this.img.src = imgSrc.replace(/\?_v=\d+/, '');
-            } else {
-              // Filter out browser extension errors
-              const errorMessage = error?.message || error?.toString() || '';
-              if (!errorMessage.includes('clipboard') && !errorMessage.includes('image input')) {
-                console.warn('Failed to load reveal image:', imgSrc, error);
-              }
             }
           };
           window.addEventListener('resize', this.onResize, { passive: true });
@@ -1129,20 +1094,17 @@
           ctx.clearRect(0, 0, w, h);
           if (!isHovering) return;
 
-          // Draw image with "cover" style (maintain aspect ratio, crop excess)
           ctx.globalCompositeOperation = 'source-over';
           const imgAspect = img.width / img.height;
           const canvasAspect = w / h;
           let drawW, drawH, drawX, drawY;
           
           if (imgAspect > canvasAspect) {
-            // Image is wider - fit height, crop width
             drawH = h;
             drawW = h * imgAspect;
             drawX = (w - drawW) / 2;
             drawY = 0;
           } else {
-            // Image is taller - fit width, crop height
             drawW = w;
             drawH = w / imgAspect;
             drawX = 0;
@@ -1150,7 +1112,6 @@
           }
           ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
-          // Mask
           ctx.globalCompositeOperation = 'destination-in';
           const radius = Math.max(w, h) * this.radiusFactor;
           const g = ctx.createRadialGradient(this.mouseX, this.mouseY, 0, this.mouseX, this.mouseY, radius);
@@ -1172,7 +1133,6 @@
         mouseEnter() {
           if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           
-          // Check if canvas needs resizing (was initialized when element was hidden)
           const rect = this.container.getBoundingClientRect();
           const currentW = Math.floor(rect.width);
           const canvasW = this.canvas.width / this.dpr;
@@ -1200,25 +1160,17 @@
         }
       }
 
-      // Initialize all reveal-enabled sections (both home and profile tiles)
       document.querySelectorAll('.reveal-enabled, .profile-tile').forEach(el => {
         if (el.querySelector('canvas.reveal-layer')) {
           new RevealMask(el);
         }
       });
 
-      // "Don't click me" button - trigger breaking animation then navigate to Three.js world
       const dont = document.getElementById('dont-click');
       if (dont) {
         dont.addEventListener('click', () => {
-          // Don't trigger if game overlay is active
           if (gameOverlayActive) return;
-          
-          // Trigger breaking animation
           triggerBreakingAnimation();
-          
-          // Navigate after animation completes (2 seconds)
-          // Use relative path that works with any base URL
           setTimeout(() => {
             const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
             window.location.href = basePath + 'world.html';
@@ -1226,19 +1178,14 @@
         });
       }
 
-      // Function to trigger physical breaking animation
       function triggerBreakingAnimation() {
         const body = document.body;
-        
-        // Add breaking class to body
         body.classList.add('breaking');
         
-        // Create breaking overlay
         const overlay = document.createElement('div');
         overlay.className = 'breaking-overlay';
         body.appendChild(overlay);
         
-        // Apply random break-apart transformations to major elements
         const elementsToBreak = [
           document.querySelector('.container'),
           document.querySelector('.tile-grid'),
@@ -1255,19 +1202,15 @@
         ].filter(el => el !== null);
         
         elementsToBreak.forEach(element => {
-          // Generate random break direction and rotation
-          const breakX = (Math.random() - 0.5) * 200; // -100 to 100px
-          const breakY = (Math.random() - 0.5) * 200; // -100 to 100px
-          const breakRot = (Math.random() - 0.5) * 60; // -30 to 30 degrees
-          
-          // Apply CSS custom properties for break animation
+          const breakX = (Math.random() - 0.5) * 200;
+          const breakY = (Math.random() - 0.5) * 200;
+          const breakRot = (Math.random() - 0.5) * 60;
           element.style.setProperty('--break-x', `${breakX}px`);
           element.style.setProperty('--break-y', `${breakY}px`);
           element.style.setProperty('--break-rot', `${breakRot}deg`);
         });
       }
 
-      // Game Overlay System
       const gameOverlay = document.getElementById('game-overlay');
       const gameFrame = document.getElementById('game-frame');
       const gameTitle = document.getElementById('game-title');
@@ -1283,7 +1226,6 @@
         gameLoading.style.display = 'flex';
         gameFrame.style.display = 'none';
         
-        // Construct full game URL
         const basePath = window.location.pathname.endsWith('/') 
           ? window.location.pathname 
           : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
@@ -1292,19 +1234,13 @@
         if (gamePath.startsWith('/')) {
           fullPath = basePath + gamePath.slice(1);
         }
-        
-        // Add index.html if path ends with /
         if (fullPath.endsWith('/')) {
           fullPath += 'index.html';
         }
         
         gameFrame.src = fullPath;
         gameOverlay.classList.add('active');
-        
-        // Hide the "Don't Click Me" button when game is active
         if (floatingCta) floatingCta.classList.add('hidden');
-        
-        // Prevent body scroll
         document.body.style.overflow = 'hidden';
       }
 
@@ -1312,15 +1248,10 @@
         gameOverlayActive = false;
         gameOverlay.classList.remove('active');
         gameFrame.src = '';
-        
-        // Show the "Don't Click Me" button again
         if (floatingCta) floatingCta.classList.remove('hidden');
-        
-        // Restore body scroll
         document.body.style.overflow = '';
       }
 
-      // Handle iframe load
       if (gameFrame) {
         gameFrame.addEventListener('load', () => {
           if (gameFrame.src) {
@@ -1330,29 +1261,24 @@
         });
       }
 
-      // Listen for Unity Application.Quit() via postMessage
       window.addEventListener('message', (event) => {
         if (event.data === 'unity-quit' && gameOverlayActive) {
           closeGame();
         }
       });
 
-      // Close button
       if (closeGameBtn) {
         closeGameBtn.addEventListener('click', closeGame);
       }
 
-      // ESC key to close
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && gameOverlayActive) {
           closeGame();
         }
       });
 
-      // Tile click handlers (for profile tiles)
       document.querySelectorAll('.profile-tile').forEach(tile => {
         tile.addEventListener('click', (e) => {
-          // Don't trigger tile action if clicking on external link
           if (e.target.closest('.tile-external-link')) {
             return;
           }
@@ -1376,24 +1302,16 @@
         });
       });
 
-      // Ensure video plays (handle autoplay restrictions)
       const video = document.querySelector('.hero-video');
       if (video) {
         const playPromise = video.play();
         if (playPromise !== undefined) {
-          playPromise.catch(error => {
-            console.warn('Video autoplay failed:', error);
-            // If autoplay fails, try playing after user interaction
+          playPromise.catch(() => {
             document.addEventListener('click', () => {
               video.play().catch(() => {});
             }, { once: true });
           });
         }
-        // Handle video errors
-        video.addEventListener('error', (e) => {
-          console.error('Video error:', e);
-          console.error('Video src:', video.querySelector('source')?.src);
-        });
       }
     })();
     </script>
