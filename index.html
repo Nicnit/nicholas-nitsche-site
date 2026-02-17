@@ -1210,11 +1210,15 @@
         constructor(container) {
           this.container = container;
           this.canvas = container.querySelector('canvas.reveal-layer');
-          if (!this.canvas) return;
+          // #region agent log
+          if (!this.canvas) {
+            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask',message:'no canvas',data:{hasRevealImg:!!container.dataset.revealImg},timestamp:Date.now(),hypothesisId:'H4'})}).catch(()=>{});
+            return;
+          }
+          // #endregion
 
           this.ctx = this.canvas.getContext('2d');
           this.img = new Image();
-          this.img.crossOrigin = "anonymous";
           
           const basePath = window.location.pathname.endsWith('/') 
             ? window.location.pathname 
@@ -1225,10 +1229,38 @@
             imgSrc = basePath + imgSrc.slice(1);
           }
           
+          // Check if image is from a different origin
+          // Only set crossOrigin for cross-origin images to avoid triggering
+          // unnecessary CORS checks that content blockers may block
+          let isCrossOrigin = false;
+          try {
+            // Construct full URL to check origin
+            const fullImgUrl = imgSrc.startsWith('http://') || imgSrc.startsWith('https://') 
+              ? new URL(imgSrc)
+              : new URL(imgSrc, window.location.href);
+            isCrossOrigin = fullImgUrl.origin !== window.location.origin;
+          } catch (e) {
+            // If URL construction fails, assume same-origin (safer default)
+            console.warn('Failed to parse image URL for CORS check:', imgSrc, e);
+            isCrossOrigin = false;
+          }
+          
+          if (isCrossOrigin) {
+            this.img.crossOrigin = "anonymous";
+          } else {
+            // Same-origin image - no crossOrigin needed (prevents content blocker issues)
+            this.img.crossOrigin = null;
+          }
+          
           const timestamp = Date.now();
           const separator = imgSrc.includes('?') ? '&' : '?';
           imgSrc = imgSrc + separator + '_v=' + timestamp;
           
+          // #region agent log
+          fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask',message:'set src',data:{imgSrc:imgSrc,basePath:basePath,pathname:window.location.pathname,isCrossOrigin:isCrossOrigin,crossOriginSet:this.img.crossOrigin},timestamp:Date.now(),hypothesisId:'H1'})}).catch(()=>{});
+          fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask',message:'crossOrigin',data:{isCrossOrigin:isCrossOrigin,crossOriginSet:this.img.crossOrigin},timestamp:Date.now(),hypothesisId:'H2'})}).catch(()=>{});
+          // #endregion
+
           this.img.src = imgSrc;
           
           this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.5;
@@ -1240,11 +1272,21 @@
           this.onEnter = this.mouseEnter.bind(this);
           this.onLeave = this.mouseLeave.bind(this);
 
-          this.img.onload = this.resize.bind(this);
+          this.img.onload = () => {
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.onload',message:'image loaded',data:{src:this.img.src,width:this.img.naturalWidth,height:this.img.naturalHeight},timestamp:Date.now(),hypothesisId:'H3'})}).catch(()=>{});
+            // #endregion
+            this.resize();
+          };
           this.img.onerror = (error) => {
-            if (this.img.crossOrigin === "anonymous") {
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.onerror',message:'image load failed',data:{src:this.img.src,isCrossOrigin:isCrossOrigin},timestamp:Date.now(),hypothesisId:'H3'})}).catch(()=>{});
+            // #endregion
+            // If cross-origin failed, try without crossOrigin attribute
+            if (isCrossOrigin && this.img.crossOrigin === "anonymous") {
               this.img.crossOrigin = "";
-              this.img.src = imgSrc.replace(/\?_v=\d+/, '');
+              // Retry with the same timestamp to avoid cache issues
+              this.img.src = imgSrc;
             }
           };
           window.addEventListener('resize', this.onResize, { passive: true });
@@ -1276,6 +1318,13 @@
           ctx.clearRect(0, 0, w, h);
           if (!isHovering) return;
 
+          // #region agent log
+          if (!this._drawLogged) {
+            this._drawLogged = true;
+            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.draw',message:'draw with hover',data:{canvasOpacity:this.canvas.style.opacity},timestamp:Date.now(),hypothesisId:'H6'})}).catch(()=>{});
+          }
+          // #endregion
+
           ctx.globalCompositeOperation = 'source-over';
           const imgAspect = img.width / img.height;
           const canvasAspect = w / h;
@@ -1292,7 +1341,14 @@
             drawX = 0;
             drawY = (h - drawH) / 2;
           }
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          // #region agent log
+          try {
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+          } catch (drawErr) {
+            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.draw',message:'drawImage threw',data:{err:String(drawErr)},timestamp:Date.now(),hypothesisId:'H5'})}).catch(()=>{});
+            throw drawErr;
+          }
+          // #endregion
 
           ctx.globalCompositeOperation = 'destination-in';
           const radius = Math.max(w, h) * this.radiusFactor;
@@ -1313,22 +1369,27 @@
         }
 
         mouseEnter() {
-          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          
+          // #region agent log
+          const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.mouseEnter',message:'mouseEnter',data:{reducedMotion:reducedMotion},timestamp:Date.now(),hypothesisId:'H7'})}).catch(()=>{});
+          // #endregion
           const rect = this.container.getBoundingClientRect();
           const currentW = Math.floor(rect.width);
           const canvasW = this.canvas.width / this.dpr;
           if (currentW > 1 && (canvasW <= 1 || Math.abs(canvasW - currentW) > 5)) {
             this.resize();
           }
-          
           this.isHovering = true;
           this.canvas.style.opacity = '1';
+          this._fullReveal = reducedMotion;
+          this.mouseX = rect.width / 2;
+          this.mouseY = rect.height / 2;
           this.draw();
         }
 
         mouseLeave() {
           this.isHovering = false;
+          this._fullReveal = false;
           this.canvas.style.opacity = '0';
           this.mouseX = this.mouseY = -999;
           this.draw();
@@ -1342,6 +1403,11 @@
         }
       }
 
+      // #region agent log
+      const revealEls = document.querySelectorAll('.reveal-enabled, .profile-tile');
+      const withCanvas = [].filter.call(revealEls, el => el.querySelector('canvas.reveal-layer'));
+      fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask init',message:'tiles',data:{total:revealEls.length,withCanvas:withCanvas.length},timestamp:Date.now(),hypothesisId:'H4'})}).catch(()=>{});
+      // #endregion
       document.querySelectorAll('.reveal-enabled, .profile-tile').forEach(el => {
         if (el.querySelector('canvas.reveal-layer')) {
           new RevealMask(el);
