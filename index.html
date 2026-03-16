@@ -422,7 +422,7 @@
         <nav class="site-nav">
             <button class="nav-link active" data-view="home">Home</button>
             <button class="nav-link" data-view="projects">Projects & Games</button>
-            <button class="nav-link" data-view="aboutme">Personal</button>
+            <button class="nav-link" data-view="aboutme">Tidbits</button>
         </nav>
         <div class="header-content">
             <h1 id="header-title">Nicholas Nitsche</h1>
@@ -780,7 +780,59 @@
           <!-- Blurbs Section (moved here) -->
 
           <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-neovim-config">
+            <article class="blurb-card" id="blurb-game-engines">
+              <h3>Game Engines</h3>
+              <div class="blurb-body">
+                <h5>Unity with C#</h5>
+                <p>
+                  I've been using Unity since early highschool for passion and school projects. It has been a great engine for learning given the 
+                  number of tutorials for it, and is universal enough to be a good default at game jams or clubs.
+                  It's very powerful as well.
+                </p>
+                <h5>Unreal Engine with C++</h5>
+                <p>
+                  Unreal Engine has been great for environments and 3D games. I haven't used it as heavily as I have Unity, 
+                  but have still become comfortable with it. It's great when a team actually dedicates to it!
+                </p>
+                <h5>Bevy with Rust</h5>
+                <p>
+                  Bevy is a engine written is Rust, to make games written in Rust, with parallellism and an powerful entity component system (ECS). 
+                  It's the newest engine I've looked at and I'm largely using it as an excuse to learn Rust. I'll add more updates later, but it's very 
+                  interesting so far!
+                </p>
+                <h5>Other</h5>
+                <p>
+                  I've tried and used many other engines, including Godot. I've learned that the skill of learning how to use a new engine 
+                  is not so different from that of learning how to use an unfamilar part of an engine you're otherwise familiar with, so 
+                  in switching to a new engine, you're basically just learning more of any game engine. Therefore, for learning purposes, all game engines 
+                  can be thought of as just 
+                  one game engine with components that sometimes happen to not work together at all.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-arch">
+              <h3>t420 and Arch(btw)</h3>
+              <div class="blurb-body">
+                <p>
+                  I picked up a t420i Thinkpad for $60 on ebay and have Arch linux with Sway running on it. 
+                  Despite having forgotten to use the archinstall script it went smoothly 
+                  (probably thanks to the thinkpad's architecture). 
+                  <br>
+                  I'm hoping to use it tobetter understand 
+                  how Operating Systems work in the wild, but what its been educating me the most about is 
+                  how relevant performant programs are, given it has an i3 2 core cpu.
+                  <br>
+                  Planning to replace the cpu eventually, and eventually install coreboot!
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-mastodon">
               <h3>Fediverse</h3>
               <div class="blurb-body">
                 <p>
@@ -810,28 +862,36 @@
 
           <div class="blurbs-section">
             <article class="blurb-card" id="blurb-x86">
-              <h3>x86 Assembly (Intel)</h3>
+              <h3>x86 Assembly (Intel), IDA Pro, and Malware Analysis</h3>
               <div class="blurb-body">
                 <p>
                   Thanks to a malware reverse engineering class, I've learned how to use IDA Pro, a powerful 
                   dissassembler that allows the analysis of assembly for the purpose of reverse engineering to understand 
-                  applications, or, in my case, malware samples. There is a lot the digest from assembly: self 
+                  applications, or, in my case, malware samples. There is a lot to digest from assembly: self 
                   modifying code, overflow attacks, samples that behave differently when run with a debugger, and 
-                  the list goes on. Interesting stuff
+                  the list goes on. Interesting stuff! It feels like the polar opposite of highly abstract or vibed coded programming
                 </p>
               </div>
             </article>
           </div>
 
           <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-worm-ouroborous">
-              <h3>The Worm Ouroborous by E. R. Eddison</h3>
+            <article class="blurb-card" id="blurb-books-and-readings">
+              <h3>Books and Readings</h3>
               <div class="blurb-body">
+                <h5>The Worm Ouroborous by E. R. Eddison</h5>
                 <p>
-                  Amazing style of writing. The story itself is a bit unimpressive but the 
-                  presentation of any idea is done in such an entertaining way that the story
-                  doesn't even matter. If I knew more about poetry I might call it a poetic style of writing.
-
+                  Amazing style of writing. The story itself is a bit unimpressive but Edison 
+                  rambles richly. Going through the other books.
+                </p>
+                <h5>The Phantom Tollbooth by Norton Juster</h5>
+                <p>
+                  Not many other books like this one unfortunately. The Search for Delicious by Natali Babbit is (it seems) 
+                  written for children or in the style of a children's book, but I think it scratches the Phantom Tollbooth itch.
+                </p>
+                <h5>Other</h5>
+                <p>
+                  I largely just list any books that pop up in my head when I happen to be editing other parts of this site.
                 </p>
               </div>
             </article>
@@ -1040,8 +1100,8 @@
         headerTitle.textContent = 'Projects & Games';
         headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on. Still updating</span>';
       } else if (viewName === 'aboutme') {
-        headerTitle.textContent = 'Personal';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Tidbits</span>';
+        headerTitle.textContent = 'Tidbits';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Tidbits and Notes</span>';
       }
       
       setTimeout(() => {
