@@ -25,6 +25,4 @@ dist-ssr
 
 # AI agent related files (do not commit)
 AGENTS.md
-.cursorrules
-.cursor/rules/*
 .github/copilot-instructions.md

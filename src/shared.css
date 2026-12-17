@@ -354,27 +354,17 @@ h1, h2, h3, h4, h5, h6,
   background: var(--brand-1);
   color: #fff; 
   border: none; 
-  padding: 12px 20px; 
-  font-size: 0.85em; 
-  font-weight: 600; 
-  border-radius: 6px; 
+  padding: 8px 14px;
+  font-size: 10px;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(44, 82, 130, 0.25);
+  box-shadow: 0 4px 8px rgba(44, 82, 130, 0.3);
   font-family: inherit;
-  -webkit-transform: rotate(-5deg);
-  -moz-transform: rotate(-5deg);
-  -ms-transform: rotate(-5deg);
-  transform: rotate(-5deg);
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease;
 }
 
-.floating-button:hover { 
+.floating-button:hover {
   background: #1a365d;
-  box-shadow: 0 4px 12px rgba(44, 82, 130, 0.35);
-  -webkit-transform: rotate(-8deg) scale(1.05);
-  -moz-transform: rotate(-8deg) scale(1.05);
-  -ms-transform: rotate(-8deg) scale(1.05);
-  transform: rotate(-8deg) scale(1.05);
 }
 
 /* Breaking animation */
