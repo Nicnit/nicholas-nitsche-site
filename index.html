@@ -4,62 +4,51 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/Media/BonBonFire.png" />
-  <title>Nicholas Nitsche</title>
+  <title>nicholas nitsche</title>
     <link rel="stylesheet" href="src/shared.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" />
     <style>
     :root {
       --brand-1: #2c5282;
       --brand-2: #4a90b8;
-      --text: #1a365d;
-      --muted-text: #4a5568;
-      --light: #edf2f7;
+      --text: #111;
+      --muted-text: #666;
+      --light: #f5f5f5;
+      --rule: rgba(0,0,0,0.1);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fff; color: var(--text); line-height: 1.6; }
+    body { font-family: 'Roboto', sans-serif; font-weight: 300; background: #fff; color: var(--text); line-height: 1.6; }
+    a { color: var(--brand-1); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    strong, b { font-weight: 500; }
 
-    /* Header / Hero */
-        header {
-            position: relative;
-      color: #fff;
-            padding: 60px 20px;
-            text-align: center;
-            overflow: hidden;
-            min-height: 300px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-    .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; z-index: 0; }
-    .video-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1; }
-    .video-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(to bottom, transparent, #fff); pointer-events: none; z-index: 2; }
-    .header-content { position: relative; z-index: 3; }
-    h1 { font-size: 3em; margin-bottom: 15px; font-weight: 300; text-shadow: 2px 2px 8px rgba(0,0,0,0.8); }
-    .contact-info { font-size: 1.1em; margin-top: 10px; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); }
-    .contact-info a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.7); transition: border-color 0.3s; }
-    .contact-info a:hover { border-bottom-color: #fff; }
+    header { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+    .header-content { padding: 20px 0 10px; }
+    h1 { font-size: 2.6em; font-weight: 300; line-height: 1.2; }
+    .contact-info { color: var(--muted-text); margin-top: 6px; }
 
 
 
     /* Layout */
-    .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
     .sidebar { position: sticky; top: 20px; height: fit-content; }
     section { margin-bottom: 50px; }
-    h2 { font-size: 2em; margin-bottom: 25px; color: var(--brand-1); font-weight: 400; }
+    h2 { font-size: 1.4em; margin-bottom: 20px; padding-bottom: 6px; color: var(--brand-1); font-weight: 400; text-transform: lowercase; border-bottom: 1px solid var(--rule); }
 
     /* Cards */
-    .summary-box, .education-item, .skills-section { background: var(--light); padding: 25px; border-radius: 10px; margin-bottom: 20px; }
-    .education-item h3 { color: var(--brand-1); margin-bottom: 8px; font-size: 1.2em; }
-    .education-item .school { font-weight: 600; margin-bottom: 5px; }
-    .education-item .dates { color: #666; font-size: 0.9em; margin-bottom: 10px; }
+    .summary-box, .education-item, .skills-section { margin-bottom: 20px; }
+    .education-item h3 { font-weight: 500; margin-bottom: 4px; font-size: 1.1em; }
+    .education-item .school { margin-bottom: 2px; }
+    .education-item .dates { color: var(--muted-text); font-size: 0.9em; margin-bottom: 10px; }
     .education-item ul { list-style: none; }
     .education-item li, .experience-content li { padding-left: 20px; position: relative; margin-bottom: 5px; }
     .education-item li:before, .experience-content li:before { content: "•"; position: absolute; left: 0; color: var(--brand-1); font-weight: bold; }
 
     /* Experience */
-    .experience-item { display: block; margin-bottom: 40px; padding: 25px; background: var(--light); border-radius: 10px; transition: border-color 0.3s; position: relative; overflow: hidden; border: 2px solid transparent; }
-    .experience-item:hover { border-color: var(--brand-1); }
+    .experience-item { display: block; padding: 20px 0 28px; position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); }
+    .experience-item:first-of-type { padding-top: 0; }
+    .experience-item:last-child { border-bottom: 0; }
 
     /* Reveal card variants */
     .experience-item.reveal-enabled { cursor: default; }
@@ -69,10 +58,16 @@
     .experience-item.reveal-enabled .company { position: relative; z-index: 10; }
     .experience-item.reveal-enabled .experience-content p,
     .experience-item.reveal-enabled .experience-content ul { position: relative; z-index: 3; }
-    .experience-item.reveal-enabled .company a { background: #fff; color: var(--muted-text) !important; padding: 3px 6px; border-radius: 4px; box-shadow: 0 3px 10px rgba(44, 82, 130, 0.25); display: inline-block; font-weight: 600; }
-    .experience-content h3 { color: var(--brand-1); margin-bottom: 5px; font-size: 1.3em; }
-    .company { font-weight: 600; color: var(--muted-text); margin-bottom: 5px; }
-    .dates { color: #888; font-size: 0.9em; margin-bottom: 15px; }
+    .experience-item.reveal-enabled .company a { color: var(--brand-1) !important; border-bottom: 0 !important; }
+    .experience-item .reveal-layer {
+      z-index: 0;
+      filter: grayscale(0.4) opacity(0.35);
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+      mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+    }
+    .experience-content h3 { font-weight: 500; margin-bottom: 2px; font-size: 1.15em; }
+    .company { margin-bottom: 2px; }
+    .dates { color: var(--muted-text); font-size: 0.9em; margin-bottom: 12px; }
     .experience-content p { margin-bottom: 10px; }
     .experience-content ul { list-style: none; padding-left: 0; }
 
@@ -82,7 +77,7 @@
     /* Skills */
     .skill-category { margin-bottom: 20px; }
     .skill-category:last-child { margin-bottom: 0; }
-    .skill-label { font-weight: 600; color: var(--brand-1); margin-bottom: 8px; display: block; }
+    .skill-label { font-weight: 500; margin-bottom: 4px; display: block; }
     .skill-content { color: var(--muted-text); line-height: 1.8; }
 
     /* Floating button */
@@ -176,23 +171,54 @@
 
     /* About Me Page Styles */
     .aboutme-container {
-      max-width: 1100px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 40px 20px 60px;
       display: grid;
-      grid-template-columns: 160px 1fr minmax(280px, 380px);
-      gap: 30px;
+      grid-template-columns: 1fr 260px;
+      column-gap: 40px;
       align-items: start;
+    }
+
+    .aboutme-bio {
+      grid-column: 1;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 40px;
     }
 
     .aboutme-headshot {
       flex-shrink: 0;
-      width: 160px;
-      height: 160px;
-      border-radius: 50%;
+      width: 110px;
+      height: 110px;
+      border-radius: 2px;
       overflow: hidden;
-      border: 2px solid var(--brand-1);
-      box-shadow: 0 4px 12px rgba(44, 82, 130, 0.2);
+    }
+
+    .blurb-index {
+      grid-column: 1;
+      display: flex;
+      flex-wrap: wrap;
+      row-gap: 4px;
+      font-size: 0.9em;
+      margin-bottom: 8px;
+    }
+
+    .blurb-index a {
+      color: var(--muted-text);
+    }
+
+    .blurb-index a + a::before {
+      content: "|";
+      color: var(--rule);
+      padding: 0 10px;
+    }
+
+    .blurb-index a:hover,
+    .blurb-index a.active {
+      color: var(--brand-1);
+      text-decoration: none;
     }
 
     .aboutme-headshot img {
@@ -202,22 +228,19 @@
     }
 
     .aboutme-main {
-      display: flex;
-      flex-direction: column;
-      gap: 30px;
+      grid-column: 1;
+      column-count: 2;
+      column-gap: 32px;
     }
 
-    .aboutme-bio {
-      background: var(--light);
-      padding: 25px;
-      border-radius: 12px;
+    .blurbs-section {
+      break-inside: avoid;
     }
 
     .aboutme-bio h2 {
-      font-size: 1.6em;
-      margin-bottom: 12px;
-      color: var(--brand-1);
-      font-weight: 500;
+      margin-bottom: 6px;
+      padding: 0;
+      border: 0;
     }
 
     .aboutme-bio p {
@@ -231,49 +254,26 @@
     }
 
     .aboutme-spotify {
-      background: #fff;
-      padding: 15px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      position: sticky;
-      top: 20px;
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      padding-left: 24px;
+      border-left: 1px solid var(--rule);
     }
 
-    .spotify-label {
-      display: block;
-      font-size: 0.85em;
-      font-weight: 600;
-      color: var(--brand-1);
+    .aboutme-spotify > h5,
+    .highlighted-tracks h5 {
+      font-size: 0.9em;
+      font-weight: 400;
+      color: var(--muted-text);
       margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    }
+
+    .highlighted-tracks {
+      margin-top: 24px;
     }
 
     .aboutme-spotify iframe {
       display: block;
-    }
-
-    .spotify-description {
-      font-size: 0.85em;
-      color: var(--muted-text);
-      margin-top: 10px;
-      margin-bottom: 0;
-      font-style: italic;
-    }
-
-    .highlighted-tracks {
-      margin-top: 20px;
-      padding-top: 15px;
-      border-top: 1px solid var(--border-subtle, #e2e8f0);
-    }
-
-    .highlighted-tracks h6 {
-      font-size: 0.8em;
-      font-weight: 600;
-      color: var(--brand-1);
-      margin-bottom: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     .track-item {
@@ -282,14 +282,6 @@
 
     .track-item:last-child {
       margin-bottom: 0;
-    }
-
-    .track-description {
-      font-size: 0.75em;
-      color: var(--muted-text);
-      margin: 2px 0 6px 0;
-      line-height: 1.3;
-      font-style: italic;
     }
 
     .highlighted-tracks p {
@@ -307,33 +299,24 @@
       line-height: 1.2;
     }
 
-    .blurbs-section h2 {
-      font-size: 1.6em;
-      margin-bottom: 25px;
-      color: var(--brand-1);
-      font-weight: 400;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--light);
-    }
-
     .blurb-card {
-      background: var(--light);
-      border-radius: 10px;
-      padding: 25px;
-      margin-bottom: 25px;
-      border: 2px solid transparent;
-      transition: border-color 0.3s;
-    }
-
-    .blurb-card:hover {
-      border-color: var(--brand-1);
+      padding: 20px 0 28px;
+      border-top: 1px solid var(--rule);
+      scroll-margin-top: 20px;
     }
 
     .blurb-card h3 {
-      font-size: 1.3em;
+      font-size: 1.2em;
+      margin-bottom: 14px;
+      font-weight: 300;
       color: var(--brand-1);
-      margin-bottom: 12px;
-      font-weight: 600;
+    }
+
+    .blurb-body h5 {
+      font-size: 1em;
+      font-weight: 400;
+      font-style: italic;
+      margin-bottom: 2px;
     }
 
     .blurb-body p {
@@ -346,89 +329,53 @@
       margin-bottom: 0;
     }
 
-    .blurb-body a {
-      color: var(--brand-1);
-      text-decoration: none;
-      border-bottom: 1px solid var(--brand-2);
-      transition: border-color 0.2s;
-    }
-
-    .blurb-body a:hover {
-      border-bottom-color: var(--brand-1);
-    }
-
     .blurb-image {
       width: 100%;
       max-width: 600px;
       height: auto;
-      border-radius: 8px;
       margin: 15px 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
 
-    @media (max-width: 968px) {
-      .aboutme-container {
-        grid-template-columns: 140px 1fr;
-        grid-template-rows: auto auto;
-      }
-
-      .aboutme-spotify {
-        grid-column: 1 / -1;
-        position: static;
-      }
-    }
-
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .aboutme-container {
         grid-template-columns: 1fr;
-        justify-items: center;
-        text-align: center;
-        gap: 25px;
       }
 
-      .aboutme-headshot {
-        width: 140px;
-        height: 140px;
+      .aboutme-bio {
+        margin-bottom: 24px;
       }
 
       .aboutme-main {
-        width: 100%;
+        column-count: 1;
       }
 
-      .aboutme-bio h2 {
-        font-size: 1.5em;
+      .aboutme-headshot {
+        width: 80px;
+        height: 80px;
       }
 
       .aboutme-spotify {
-        width: 100%;
-        max-width: 400px;
-        position: static;
-      }
-
-      .blurb-card {
-        padding: 20px;
-        text-align: left;
+        grid-column: 1;
+        grid-row: auto;
+        padding: 28px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--rule);
       }
     }
     </style>
   </head>
   <body>
     <header>
-    <video class="hero-video" autoplay loop muted playsinline preload="auto" aria-label="Background reel">
-      <source src="Media/CineInnovativeRoomPan.mp4" type="video/mp4" />
-    </video>
-        <div class="video-overlay"></div>
-        <div class="video-fade"></div>
         <nav class="site-nav">
-            <button class="nav-link active" data-view="home">Home</button>
-            <button class="nav-link" data-view="projects">Projects & Games</button>
-            <button class="nav-link" data-view="aboutme">Tidbits</button>
+            <button class="nav-link active" data-view="home">home</button>
+            <button class="nav-link" data-view="projects">projects & games</button>
+            <button class="nav-link" data-view="aboutme">tidbits</button>
         </nav>
         <div class="header-content">
-            <h1 id="header-title">Nicholas Nitsche</h1>
-      <div class="contact-info" id="header-subtitle">Atlanta, Georgia |
+            <h1 id="header-title">nicholas nitsche</h1>
+      <div class="contact-info" id="header-subtitle">atlanta, georgia |
                 <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | 
-        <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">LinkedIn</a>
+        <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">linkedin</a>
             </div>
         </div>
     </header>
@@ -466,14 +413,14 @@
                 <h2>Skills</h2>
                 <div class="skills-section">
                     <div class="skill-category">
-                        <span class="skill-label">Languages</span>
-                        <div class="skill-content">English (Native), German (Intermediate), Polish (Basic)</div>
-                    </div>
-                    <div class="skill-category">
                         <span class="skill-label">Technical</span>
                         <div class="skill-content">Unity, IDA Pro, C#, C++, x86 / x86_64 assembly, Java, JavaScript/TypeScript, Python, SQL, R, Django, React, Perforce, Git, Unreal Engine 5, PyTorch</div>
                     </div>
-                    <div class="skill-category">
+                     <div class="skill-category">
+                        <span class="skill-label">Languages</span>
+                        <div class="skill-content">English (Native), German (Intermediate), Polish (Basic)</div>
+                    </div>
+                   <div class="skill-category">
                         <span class="skill-label">Interests</span>
                         <div class="skill-content">Game Jams, Magic: The Gathering, Tennis, Books</div>
                     </div>
@@ -485,7 +432,7 @@
             <section id="experience">
                 <h2>Experience</h2>
                 
-        <div class="experience-item reveal-enabled" id="cine-experience" data-reveal-img="/Media/CineRoomFlipped.png" data-reveal-radius="0.6">
+        <div class="experience-item reveal-enabled" id="cine-experience" data-reveal-video="/Media/CineRoomPan.mp4" data-reveal-radius="0.5">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-content">
                         <h3>Environment Design Team Lead</h3>
@@ -501,13 +448,13 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="programmer-designer" data-reveal-img="/Media/ThreeTwoOneCode.png" data-reveal-radius="0.6">
+        <div class="experience-item reveal-enabled" id="programmer-designer" data-reveal-img="/Media/ThreeTwoOneCode.png" data-reveal-radius="0.5">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-content">
                         <h3>Programmer and Designer</h3>
             <div class="company"><a href="https://www.gtvgdev.com/" target="_blank" rel="noreferrer noopener" style="color: #555; text-decoration: none; border-bottom: 2px solid var(--brand-1);">VGDev</a> at Georgia Tech</div>
                         <div class="dates">January 2025 - Current</div>
-            <p><strong>See projects I've worked on in the Projects & Games tab</p>
+            <p><strong>See projects I've worked on in the projects & games tab</strong></p>
                         <ul>
                             <li>Programmed game AI, subsystems, design tools, mechanics, and more.</li>
                             <li>Designed gameplay features in engaging meetings.</li>
@@ -516,7 +463,7 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="patriam-experience" data-reveal-img="/Media/Thenithria.png" data-reveal-radius="0.6">
+        <div class="experience-item reveal-enabled" id="patriam-experience" data-reveal-img="/Media/Thenithria.png" data-reveal-radius="0.5">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-content">
                         <h3>Scripter / Programmer, Writer / Designer</h3>
@@ -531,7 +478,7 @@
                     </div>
                 </div>
 
-        <div class="experience-item reveal-enabled" id="modeler-experience" data-reveal-img="/Media/BonBonFire.png" data-reveal-radius="0.6">
+        <div class="experience-item reveal-enabled" id="modeler-experience" data-reveal-img="/Media/BonBonFire.png" data-reveal-radius="0.5">
           <canvas class="reveal-layer"></canvas>
                     <div class="experience-content">
                         <h3>3D Modeler</h3>
@@ -567,7 +514,7 @@
            data-type="showcase"
            data-url="https://github.com/Nicnit/Roo-the-Day_nickn"
            data-reveal-img="Media/rootheday.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Roo the Day</h3>
@@ -587,7 +534,7 @@
            data-type="showcase"
            data-url="https://moonwitchexe.itch.io/three-two-onedraw"
            data-reveal-img="Media/321Cover.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Three, Two, One...Draw!</h3>
@@ -608,7 +555,7 @@
            data-type="showcase"
            data-url="https://www.gtvgdev.com/games-archive/bonbon"
            data-reveal-img="Media/BonBonFire.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Bonbon</h3>
@@ -627,7 +574,7 @@
            data-game-path="/games/Temperance/"
            data-game-title="Temperance"
            data-reveal-img="Media/Temperance.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Temperance</h3>
@@ -652,7 +599,7 @@
            data-game-path="/games/FreezeFramed/"
            data-game-title="FreezeFramed"
            data-reveal-img="Media/FreezeFramed.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>FreezeFramed</h3>
@@ -676,7 +623,7 @@
            data-type="showcase"
            data-url="https://www.gtvgdev.com/games-archive/hadopelagic"
            data-reveal-img="Media/Hadopelagic.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Hadopelagic</h3>
@@ -696,7 +643,7 @@
            data-type="showcase"
            data-url="https://nicholasnitsche.itch.io/mask-runner"
            data-reveal-img="Media/MaskRunner.jpg"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Mask Runner</h3>
@@ -726,7 +673,7 @@
            data-type="showcase"
            data-url="https://github.com/Nicnit/Counterfactuals-Generator-Analyzer"
            data-reveal-img="Media/CounterfactualAnalysisCode.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Counterfactuals Generator and Analyzer</h3>
@@ -747,7 +694,7 @@
            data-type="showcase"
            data-url="https://github.com/Nicnit/MTGStory"
            data-reveal-img="Media/swords-to-plowshares-by-jeff-a-menges.jpg"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>A MTG Party Story Game</h3>
@@ -774,7 +721,7 @@
            data-type="showcase"
            data-url="https://lmcfilms.lmc.gatech.edu/cineinnovate-studios-vip/"
            data-reveal-img="Media/CineRoomFlipped.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>CinéInnovate Studios</h3>
@@ -795,7 +742,7 @@
            data-type="showcase"
            data-url="https://patriamstudios.com/"
            data-reveal-img="Media/Thenithria.png"
-           data-reveal-radius="0.65">
+           data-reveal-radius="0.55">
         <canvas class="reveal-layer"></canvas>
         <div class="tile-content">
           <h3>Patriam Studios</h3>
@@ -814,7 +761,7 @@
         data-type="showcase"
         data-url="https://github.com/Nicnit/nicholas-nitsche-site"
         data-reveal-img="Media/berlinheadshot.jpg"
-        data-reveal-radius="0.45">
+        data-reveal-radius="0.38">
     <canvas class="reveal-layer"></canvas>
     <div class="tile-content">
       <h3>My Personal Site</h3>
@@ -835,7 +782,7 @@
       data-type="showcase"
       data-url="https://github.com/cs2340-group-39/project-1?tab=readme-ov-file"
       data-reveal-img="Media/foodfinder.png"
-      data-reveal-radius="0.65">
+      data-reveal-radius="0.55">
   <canvas class="reveal-layer"></canvas>
   <div class="tile-content">
     <h3>A Restaurant Finder App</h3>
@@ -857,21 +804,21 @@
     <!-- About Me View -->
     <div class="page-view" id="aboutme-view">
       <div class="aboutme-container">
-        <!-- Left Column: Headshot -->
-        <div class="aboutme-headshot">
-          <img src="Media/NickNitHeadshotCropSmall.jpg" alt="Nicholas Nitsche Headshot" />
-        </div>
-
-        <!-- Middle Column: Bio + Blurbs -->
-        <div class="aboutme-main">
-          <div class="aboutme-bio">
+        <div class="aboutme-bio">
+          <div class="aboutme-headshot">
+            <img src="Media/NickNitHeadshotCropSmall.jpg" alt="Nicholas Nitsche Headshot" />
+          </div>
+          <div>
             <h2>I'm Nicholas Nitsche</h2>
             <p>
-              I sometimes write stuff here
+              i sometimes write stuff here
             </p>
           </div>
+        </div>
 
-          <!-- Blurbs Section (moved here) -->
+        <nav class="blurb-index"></nav>
+
+        <div class="aboutme-main">
 
           <div class="blurbs-section">
             <article class="blurb-card" id="blurb-game-engines">
@@ -1063,19 +1010,14 @@
           </div>
         </div>
 
-
-
-
-
-        <!-- Right Column: Spotify -->
         <div class="aboutme-spotify">
             <h5>My Work Playlist</h5>
               <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/0ruOamKDQ5SSSQDjxcD1Rw?utm_source=generator&si=4c2c07710eb04257" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
             <div class="highlighted-tracks">
               <h5>Some songs I like more than others</h5>
-              
+          
               <!-- Aquarium -->
-               <small>Email me if you know more songs like this</small>
+               <small>Calm</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
@@ -1087,9 +1029,9 @@
                   loading="lazy">
                 </iframe>
               </div>
-              
+          
               <!-- Journeyman -->
-              <small>Newfangled sidewalk technologies</small>
+              <small>Groovy</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
@@ -1103,7 +1045,7 @@
               </div>
 
               <!-- Simulation Swarm -->
-               <small>Love Adrienne Lenker's songs album (yes it is called that) and Big Thief's Dragon New Warm Mountain I Believe In You (also called that) </small>
+               <small>Adrienne Lenker is a great artist</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
@@ -1116,19 +1058,21 @@
                 </iframe>
               </div>
 
-              <!-- Those Days -->
-               <small>Calm lil song</small>
+              <!-- Halcyon Palladium -->
+               <small>Schmoovy</small>
               <div class="track-item">
                 <iframe 
                   style="border-radius:12px" 
-                  src="https://open.spotify.com/embed/track/4lt7DuGYXo9M1LcEJ5KrQx?utm_source=generator&theme=0"
+                  src=" https://open.spotify.com/embed/track/6Ty71UI8tHuJQIHGe251iz?utm_source=generator&si=4e9bd6b2d2094a9a&theme=0"
                   width="100%" 
                   height="80" 
                   frameBorder="0" 
                   allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
                   loading="lazy">
                 </iframe>
-              </div>
+
+
+             </div>
 
               <!-- Reverse Teardrops -->
                <small>Check out the artist!</small>
@@ -1145,7 +1089,6 @@
               </div>
             </div>
           </div>
-        </div>
       </div>
     </div>
 
@@ -1190,13 +1133,13 @@
       const headerSubtitle = document.getElementById('header-subtitle');
       if (viewName === 'home') {
         headerTitle.textContent = 'Nicholas Nitsche';
-        headerSubtitle.innerHTML = 'Atlanta, Georgia | <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">LinkedIn</a>';
+        headerSubtitle.innerHTML = 'atlanta, georgia | <a href="mailto:nicpionit@gmail.com">nicpionit@gmail.com</a> | <a href="http://www.linkedin.com/in/nicholas-nitsche-00b89318a" target="_blank" rel="noreferrer noopener">linkedin</a>';
       } else if (viewName === 'projects') {
-        headerTitle.textContent = 'Projects & Games';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Interactive experiences and links of things I\'ve worked on. Still updating</span>';
+        headerTitle.textContent = 'projects & games';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">interactive experiences and links of things i\'ve worked on. always updating</span>';
       } else if (viewName === 'aboutme') {
-        headerTitle.textContent = 'Tidbits';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">Tidbits and Notes</span>';
+        headerTitle.textContent = 'tidbits';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">tidbits and Notes</span>';
       }
       
       setTimeout(() => {
@@ -1349,8 +1292,28 @@
       if (newHash && window.location.hash !== '#' + newHash) {
         history.replaceState(null, '', '#' + newHash);
       }
+      document.querySelectorAll('.blurb-index a').forEach(a => {
+        a.classList.toggle('active', a.hash === '#' + newHash);
+      });
     }
-    
+
+    function buildBlurbIndex() {
+      const index = document.querySelector('.blurb-index');
+      if (!index) return;
+      document.querySelectorAll('#aboutme-view .blurb-card[id]').forEach(card => {
+        const a = document.createElement('a');
+        a.href = '#aboutme-' + card.id.replace('blurb-', '');
+        a.textContent = card.querySelector('h3').textContent;
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          history.replaceState(null, '', a.hash);
+          card.scrollIntoView({ behavior: 'smooth' });
+        });
+        index.appendChild(a);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', buildBlurbIndex);
     document.addEventListener('DOMContentLoaded', setupScrollHashTracking);
     
     const originalSwitchView = switchView;
@@ -1365,21 +1328,26 @@
         constructor(container) {
           this.container = container;
           this.canvas = container.querySelector('canvas.reveal-layer');
-          // #region agent log
-          if (!this.canvas) {
-            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask',message:'no canvas',data:{hasRevealImg:!!container.dataset.revealImg},timestamp:Date.now(),hypothesisId:'H4'})}).catch(()=>{});
-            return;
-          }
-          // #endregion
+          if (!this.canvas) return;
 
           this.ctx = this.canvas.getContext('2d');
-          this.img = new Image();
+          this.isVideo = !!container.dataset.revealVideo;
+          if (this.isVideo) {
+            this.img = document.createElement('video');
+            this.img.muted = true;
+            this.img.loop = true;
+            this.img.playsInline = true;
+            this.img.preload = 'none';
+            this.img.addEventListener('loadeddata', () => this.resize());
+          } else {
+            this.img = new Image();
+          }
           
           const basePath = window.location.pathname.endsWith('/') 
             ? window.location.pathname 
             : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
           
-          let imgSrc = container.dataset.revealImg || '';
+          let imgSrc = container.dataset.revealVideo || container.dataset.revealImg || '';
           if (imgSrc.startsWith('/')) {
             imgSrc = basePath + imgSrc.slice(1);
           }
@@ -1407,17 +1375,8 @@
             this.img.crossOrigin = null;
           }
           
-          const timestamp = Date.now();
-          const separator = imgSrc.includes('?') ? '&' : '?';
-          imgSrc = imgSrc + separator + '_v=' + timestamp;
-          
-          // #region agent log
-          fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask',message:'set src',data:{imgSrc:imgSrc,basePath:basePath,pathname:window.location.pathname,isCrossOrigin:isCrossOrigin,crossOriginSet:this.img.crossOrigin},timestamp:Date.now(),hypothesisId:'H1'})}).catch(()=>{});
-          fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask',message:'crossOrigin',data:{isCrossOrigin:isCrossOrigin,crossOriginSet:this.img.crossOrigin},timestamp:Date.now(),hypothesisId:'H2'})}).catch(()=>{});
-          // #endregion
+          this.imgSrc = imgSrc;
 
-          this.img.src = imgSrc;
-          
           this.radiusFactor = parseFloat(container.dataset.revealRadius) || 0.5;
           this.mouseX = -999; this.mouseY = -999; this.isHovering = false;
           this.dpr = Math.max(1, window.devicePixelRatio || 1);
@@ -1428,19 +1387,12 @@
           this.onLeave = this.mouseLeave.bind(this);
 
           this.img.onload = () => {
-            // #region agent log
-            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.onload',message:'image loaded',data:{src:this.img.src,width:this.img.naturalWidth,height:this.img.naturalHeight},timestamp:Date.now(),hypothesisId:'H3'})}).catch(()=>{});
-            // #endregion
             this.resize();
           };
-          this.img.onerror = (error) => {
-            // #region agent log
-            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.onerror',message:'image load failed',data:{src:this.img.src,isCrossOrigin:isCrossOrigin},timestamp:Date.now(),hypothesisId:'H3'})}).catch(()=>{});
-            // #endregion
+          this.img.onerror = () => {
             // If cross-origin failed, try without crossOrigin attribute
             if (isCrossOrigin && this.img.crossOrigin === "anonymous") {
               this.img.crossOrigin = "";
-              // Retry with the same timestamp to avoid cache issues
               this.img.src = imgSrc;
             }
           };
@@ -1466,22 +1418,17 @@
 
         draw() {
           const { ctx, canvas, img, isHovering } = this;
-          if (!img || !img.complete) return;
+          const mediaW = this.isVideo ? img.videoWidth : img.naturalWidth;
+          const mediaH = this.isVideo ? img.videoHeight : img.naturalHeight;
+          if (!img.src || !mediaW) return;
 
           const w = canvas.width / this.dpr;
           const h = canvas.height / this.dpr;
           ctx.clearRect(0, 0, w, h);
           if (!isHovering) return;
 
-          // #region agent log
-          if (!this._drawLogged) {
-            this._drawLogged = true;
-            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.draw',message:'draw with hover',data:{canvasOpacity:this.canvas.style.opacity},timestamp:Date.now(),hypothesisId:'H6'})}).catch(()=>{});
-          }
-          // #endregion
-
           ctx.globalCompositeOperation = 'source-over';
-          const imgAspect = img.width / img.height;
+          const imgAspect = mediaW / mediaH;
           const canvasAspect = w / h;
           let drawW, drawH, drawX, drawY;
           
@@ -1496,14 +1443,7 @@
             drawX = 0;
             drawY = (h - drawH) / 2;
           }
-          // #region agent log
-          try {
-            ctx.drawImage(img, drawX, drawY, drawW, drawH);
-          } catch (drawErr) {
-            fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.draw',message:'drawImage threw',data:{err:String(drawErr)},timestamp:Date.now(),hypothesisId:'H5'})}).catch(()=>{});
-            throw drawErr;
-          }
-          // #endregion
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
 
           ctx.globalCompositeOperation = 'destination-in';
           const radius = Math.max(w, h) * this.radiusFactor;
@@ -1524,10 +1464,7 @@
         }
 
         mouseEnter() {
-          // #region agent log
-          const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-          fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask.mouseEnter',message:'mouseEnter',data:{reducedMotion:reducedMotion},timestamp:Date.now(),hypothesisId:'H7'})}).catch(()=>{});
-          // #endregion
+          if (!this.img.src) this.img.src = this.imgSrc;
           const rect = this.container.getBoundingClientRect();
           const currentW = Math.floor(rect.width);
           const canvasW = this.canvas.width / this.dpr;
@@ -1536,15 +1473,23 @@
           }
           this.isHovering = true;
           this.canvas.style.opacity = '1';
-          this._fullReveal = reducedMotion;
           this.mouseX = rect.width / 2;
           this.mouseY = rect.height / 2;
           this.draw();
+          if (this.isVideo) {
+            this.img.play().catch(() => {});
+            const tick = () => {
+              if (!this.isHovering) return;
+              this.draw();
+              requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }
         }
 
         mouseLeave() {
           this.isHovering = false;
-          this._fullReveal = false;
+          if (this.isVideo) this.img.pause();
           this.canvas.style.opacity = '0';
           this.mouseX = this.mouseY = -999;
           this.draw();
@@ -1558,11 +1503,6 @@
         }
       }
 
-      // #region agent log
-      const revealEls = document.querySelectorAll('.reveal-enabled, .profile-tile');
-      const withCanvas = [].filter.call(revealEls, el => el.querySelector('canvas.reveal-layer'));
-      fetch('http://127.0.0.1:7243/ingest/c0bcc495-f873-4f28-a794-a7789ca80a29',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.html:RevealMask init',message:'tiles',data:{total:revealEls.length,withCanvas:withCanvas.length},timestamp:Date.now(),hypothesisId:'H4'})}).catch(()=>{});
-      // #endregion
       document.querySelectorAll('.reveal-enabled, .profile-tile').forEach(el => {
         if (el.querySelector('canvas.reveal-layer')) {
           new RevealMask(el);
@@ -1704,18 +1644,6 @@
           }
         });
       });
-
-      const video = document.querySelector('.hero-video');
-      if (video) {
-        const playPromise = video.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            document.addEventListener('click', () => {
-              video.play().catch(() => {});
-            }, { once: true });
-          });
-        }
-      }
     })();
     </script>
   </body>
