@@ -218,12 +218,10 @@
 
     .aboutme-main {
       grid-column: 1;
-      column-count: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       column-gap: 32px;
-    }
-
-    .blurbs-section {
-      break-inside: avoid;
+      align-items: start;
     }
 
     .aboutme-bio h2 {
@@ -335,7 +333,7 @@
       }
 
       .aboutme-main {
-        column-count: 1;
+        grid-template-columns: 1fr;
       }
 
       .aboutme-headshot {
@@ -842,109 +840,6 @@
           </div>
 
           <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-arch">
-              <h3>t420 and Arch(btw)</h3>
-              <div class="blurb-body">
-                <p>
-                  I put Arch linux with the Sway window manager on a T420i Thinkpad
-                  Despite having forgotten to use the archinstall script it went smoothly 
-                  (probably thanks to the thinkpad's architecture). 
-                  <br>
-                  I'm hoping to use it to better understand 
-                  how Operating Systems work in the wild, but what its been educating me the most about is 
-                  how relevant performant programs are, given it has an i3 2 core cpu.
-                  <br>
-                  Planning to replace the cpu eventually, and eventually install coreboot
-                </p>
-              </div>
-            </article>
-          </div>
-
-          <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-mastodon">
-              <h3>Fediverse</h3>
-              <div class="blurb-body">
-                <p>
-                  You can follow me on <a rel="me" href="https://mastodon.social/@nicnit">Mastodon</a>! Though I don't really post...
-                </p>
-              </div>
-            </article>
-          </div>
-
-          <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-neovim-config">
-              <h3>Neovim Configuration</h3>
-              <div class="blurb-body">
-                <p>
-                  My personal <a href="https://github.com/Nicnit/NickNeovimConfig">Neovim configuration</a>.
-                  It has several plugins, typical langauge support, and an easy way to setup per project profiles via commands defined in lua/config/keymaps.lua.
-                  <br>
-                  I'm suspicious of its usability in Unity. Haven't tested it yet much as I still use Rider, and had Cursor manage the Unity keymap (so I imagine it won't work well). 
-                  I imagine there will be enough issues to convince me to keep using Rider when I do eventually try it.
-                  <br>
-                  In addition to this config, I mess around with the <a rel="me" href="https://nvchad.com">NCVhad</a>
-                   config as well.
-                  Still a WIP.
-                </p>
-              </div>
-            </article>
-          </div>
-
-
-          <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-x86">
-              <h3>x86 Assembly (Intel), IDA Pro, and Malware Analysis</h3>
-              <div class="blurb-body">
-                <p>
-                  Thanks to a malware reverse engineering class, I've learned how to use IDA Pro, a powerful 
-                  dissassembler that allows the analysis of assembly for the purpose of reverse engineering to understand 
-                  applications, or, in my case, malware samples. There is a lot to digest from assembly: self 
-                  modifying code, overflow attacks, samples that behave differently when run with a debugger, and 
-                  the list goes on. Interesting stuff! It feels like the polar opposite of highly abstract or vibed coded programming
-                </p>
-              </div>
-            </article>
-          </div>
-
-          <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-books-and-readings">
-              <h3>Books and Readings</h3>
-              <div class="blurb-body">
-                <h5>The Worm Ouroborous by E. R. Eddison</h5>
-                <p>
-                  Amazing style of writing. The story itself is a bit unimpressive but Edison 
-                  rambles richly. Going through the other books.
-                </p>
-                <h5>The Phantom Tollbooth by Norton Juster</h5>
-                <p>
-                  Not many other books like this one unfortunately. The Search for Delicious by Natali Babbit is (it seems) 
-                  written for children or in the style of a children's book, but I think it scratches the Phantom Tollbooth itch.
-                </p>
-                <h5>Other</h5>
-                <p>
-                  I largely just list any books that pop up in my head when I happen to be editing other parts of this site.
-                </p>
-              </div>
-            </article>
-          </div>
-
-          <div class="blurbs-section">
-            <article class="blurb-card" id="blurb-obsidian">
-              <h3>Obsidian</h3>
-              <div class="blurb-body">
-                <p>
-                  Have been using for a while now for daily notes and school notes.
-                  It being able to modularize topics such that you can bring them up
-                  in different contexts later makes writing notes fulfilling.
-                  Have to say I'm also interested in a locally run ai model being able to
-                  analyze your notes to provide reminders or increase accessibility in
-                  a poorly organized setting.
-                </p>
-              </div>
-            </article>
-          </div>
-
-          <div class="blurbs-section">
             <article class="blurb-card" id="blurb-mtg">
               <h3>Magic the Gathering</h3>
               <div class="blurb-body">
@@ -978,6 +873,108 @@
                 <p>
                   Tameshi is by far my favorite decklist. Recursion and messing around with mana via Lotus Bloom makes it beat out every 
                   other decklist. Might upgrade it to CEDH at some point.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-neovim-config">
+              <h3>Neovim Configuration</h3>
+              <div class="blurb-body">
+                <p>
+                  My personal <a href="https://github.com/Nicnit/NickNeovimConfig">Neovim configuration</a>.
+                  It has several plugins, typical langauge support, and an easy way to setup per project profiles via commands defined in lua/config/keymaps.lua.
+                  <br>
+                  I'm suspicious of its usability in Unity. Haven't tested it yet much as I still use Rider, and had Cursor manage the Unity keymap (so I imagine it won't work well). 
+                  I imagine there will be enough issues to convince me to keep using Rider when I do eventually try it.
+                  <br>
+                  In addition to this config, I mess around with the <a rel="me" href="https://nvchad.com">NCVhad</a>
+                   config as well.
+                  Still a WIP.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-arch">
+              <h3>t420 and Arch(btw)</h3>
+              <div class="blurb-body">
+                <p>
+                  I put Arch linux with the Sway window manager on a T420i Thinkpad
+                  Despite having forgotten to use the archinstall script it went smoothly 
+                  (probably thanks to the thinkpad's architecture). 
+                  <br>
+                  I'm hoping to use it to better understand 
+                  how Operating Systems work in the wild, but what its been educating me the most about is 
+                  how relevant performant programs are, given it has an i3 2 core cpu.
+                  <br>
+                  Planning to replace the cpu eventually, and eventually install coreboot
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-mastodon">
+              <h3>Fediverse</h3>
+              <div class="blurb-body">
+                <p>
+                  You can follow me on <a rel="me" href="https://mastodon.social/@nicnit">Mastodon</a>! Though I don't really post...
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-x86">
+              <h3>x86 Assembly (Intel), IDA Pro, and Malware Analysis</h3>
+              <div class="blurb-body">
+                <p>
+                  Thanks to a malware reverse engineering class, I've learned how to use IDA Pro, a powerful 
+                  dissassembler that allows the analysis of assembly for the purpose of reverse engineering to understand 
+                  applications, or, in my case, malware samples. There is a lot to digest from assembly: self 
+                  modifying code, overflow attacks, samples that behave differently when run with a debugger, and 
+                  the list goes on. Interesting stuff! It feels like the polar opposite of highly abstract or vibed coded programming
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-obsidian">
+              <h3>Obsidian</h3>
+              <div class="blurb-body">
+                <p>
+                  Have been using for a while now for daily notes and school notes.
+                  It being able to modularize topics such that you can bring them up
+                  in different contexts later makes writing notes fulfilling.
+                  Have to say I'm also interested in a locally run ai model being able to
+                  analyze your notes to provide reminders or increase accessibility in
+                  a poorly organized setting.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="blurbs-section">
+            <article class="blurb-card" id="blurb-books-and-readings">
+              <h3>Books and Readings</h3>
+              <div class="blurb-body">
+                <h5>The Worm Ouroborous by E. R. Eddison</h5>
+                <p>
+                  Amazing style of writing. The story itself is a bit unimpressive but Edison 
+                  rambles richly. Going through the other books.
+                </p>
+                <h5>The Phantom Tollbooth by Norton Juster</h5>
+                <p>
+                  Not many other books like this one unfortunately. The Search for Delicious by Natali Babbit is (it seems) 
+                  written for children or in the style of a children's book, but I think it scratches the Phantom Tollbooth itch.
+                </p>
+                <h5>Other</h5>
+                <p>
+                  I largely just list any books that pop up in my head when I happen to be editing other parts of this site.
                 </p>
               </div>
             </article>
@@ -1128,7 +1125,7 @@
         headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">interactive experiences and links of things i\'ve worked on. always updating</span>';
       } else if (viewName === 'aboutme') {
         headerTitle.textContent = 'tidbits';
-        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">tidbits and Notes</span>';
+        headerSubtitle.innerHTML = '<span style="font-size: 1em; margin-top: 4px; opacity: 0.8; font-weight: 400;">tidbits and notes</span>';
       }
       
       setTimeout(() => {
